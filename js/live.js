@@ -83,6 +83,7 @@ function parseFrame(s){
   return out;}
 /* um frame de texto do WebSocket → todos os itens do lote, um a um (o "Teste EU" usa exatamente este caminho) */
 
+function cleanFull(n){n=(n||'').normalize('NFC').replace(/[^\p{L}\p{N} ]/gu,' ').replace(/\s+/g,' ').trim().slice(0,32).trim();return n||'anon';}
 function clean(n){n=(n||'').normalize('NFC').replace(/[^\p{L}\p{N} ]/gu,' ').replace(/\s+/g,' ').trim().slice(0,14).trim();return n||'anon';}
 
 

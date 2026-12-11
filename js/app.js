@@ -34,7 +34,7 @@ function layout(){const iw=innerWidth,ih=innerHeight;SH=ih;SW=ih*IMG_W/IMG_H;
   const vis=Math.min(SW,iw),ui=$('ui');ui.style.left=((SW-vis)/2)+'px';ui.style.width=vis+'px';ui.style.setProperty('--uw',vis+'px');
   const dpr=Math.min(2,devicePixelRatio||1),fx=$('fx');fx.width=Math.round(SW*dpr);fx.height=Math.round(SH*dpr);FX.dpr=dpr;
   const g=$('glass'),fc=$('fog'),r=g.getBoundingClientRect();fc.width=Math.max(60,Math.round(SW*.4206*Math.min(dpr,1.5)/1.5));fc.height=Math.round(fc.width*(.3343*IMG_H)/(.4206*IMG_W));}
-addEventListener('resize',layout);
+addEventListener('resize',()=>{layout();fitRefl();});
 
 /* =====================================================================
    EFEITOS: velas, incenso, areia da ampulheta, poeira dourada
@@ -264,7 +264,14 @@ function setPhase(p){S.phase=p;const sc=$('scene');sc.classList.toggle('z1',p===
   $('seal').classList.toggle('on',p!=='idle'&&!!(S.cur&&S.cur.vip));}
 function showRefl(e){const ph=$('rPh');ph.innerHTML=e.photo?`<img src="${esc(e.photo)}" referrerpolicy="no-referrer" alt="">`:`<div class="ini">${esc(firstName(e.name).charAt(0))}</div>`;
   const im=ph.querySelector('img');if(im)im.onerror=()=>{ph.innerHTML=`<div class="ini">${esc(firstName(e.name).charAt(0))}</div>`;};
-  $('rNm').textContent=clean(e.name);$('rQ').textContent=e.q?'“'+e.q+'”':'✦ faça a sua pergunta no chat ✦';$('refl').classList.add('on');}
+  $('rNm').textContent=cleanFull(e.name);setReflQ(e.q);$('refl').classList.add('on');}
+/* encaixa nome e pergunta inteiros dentro do vidro (diminui a letra em vez de cortar) */
+function fitRefl(){const g=$('glass'),gh=g.clientHeight,gw=g.clientWidth;if(!gh)return;const nm=$('rNm'),ql=$('rQ');
+  let f=Math.max(12,gh*.075);nm.style.fontSize=f+'px';while(nm.scrollWidth>nm.clientWidth+1&&f>10){f-=1;nm.style.fontSize=f+'px';}
+  const maxH=gh*.30;let q=Math.max(11,gh*.062);ql.style.fontSize=q+'px';ql.style.maxHeight='none';
+  while(ql.scrollHeight>maxH&&q>10){q-=.5;ql.style.fontSize=q+'px';}
+  if(ql.scrollHeight>maxH){const full=ql.dataset.full||'';let w=full.split(' ');while(w.length>3&&ql.scrollHeight>maxH){w.pop();ql.textContent='“'+w.join(' ')+'…”';}}}
+function setReflQ(q){const ql=$('rQ');ql.dataset.full=q||'';ql.textContent=q?'“'+q+'”':'✦ faça a sua pergunta no chat ✦';requestAnimationFrame(fitRefl);setTimeout(fitRefl,400);}
 function timerRun(sec,stopFn){return new Promise(res=>{const arc=$('tArc'),num=$('tNum'),T=$('timer');T.classList.add('on');const t0=performance.now();let lastS=-1;S.timer=true;
   const step=()=>{const el=(performance.now()-t0)/1000,left=Math.max(0,sec-el);arc.style.strokeDashoffset=String(276.5*(1-left/sec));const s=Math.ceil(left);num.textContent=s;
     if(s!==lastS&&s<=5&&s>0)sfx('tick');lastS=s;if(left<=0||(stopFn&&stopFn())||S.skip||!S.started){S.timer=false;T.classList.remove('on');return res();}requestAnimationFrame(step);};step();});}
@@ -273,7 +280,7 @@ async function idleScene(){setPhase('idle');$('refl').classList.remove('on');$('
 async function consult(e){e.stage=0;
   /* Estado 2: consulente no espelho */
   setPhase('enter');showRefl(e);sfx(e.vip?'vip':'chime');
-  if(!e.q){e.waitQ=true;await new Promise(res=>{e.onQ=res;timerRun(+SET.timer||30,()=>!e.waitQ).then(res);});e.waitQ=false;if(e.q)$('rQ').textContent='“'+e.q+'”';}
+  if(!e.q){e.waitQ=true;await new Promise(res=>{e.onQ=res;timerRun(+SET.timer||30,()=>!e.waitQ).then(res);});e.waitQ=false;if(e.q)setReflQ(e.q);}
   else await timerRun(4.5);
   if(S.skip||!S.started)return;
   /* Estado 3: invocação / carta */
