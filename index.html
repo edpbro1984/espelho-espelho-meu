@@ -36,12 +36,12 @@ button{font-family:inherit;cursor:pointer}
 #fog{position:absolute;inset:0;width:100%;height:100%}
 #refl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);width:80%;text-align:center;opacity:0;transition:opacity 1.6s,transform 2s}
 #refl.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
-#refl .ph{width:52%;aspect-ratio:1;border-radius:50%;overflow:hidden;margin:0 auto;position:relative;
+#refl .ph{width:62%;aspect-ratio:1;border-radius:50%;overflow:hidden;margin:0 auto;position:relative;
   -webkit-mask:radial-gradient(circle,#000 52%,transparent 71%);mask:radial-gradient(circle,#000 52%,transparent 71%)}
 #refl .ph img,#refl .ph .ini{width:100%;height:100%;object-fit:cover;display:block;filter:sepia(.35) saturate(.9) contrast(1.05) brightness(.95)}
 #refl .ph .ini{display:flex;align-items:center;justify-content:center;font:700 5.5vh Cinzel,serif;color:var(--gold2);background:radial-gradient(circle,#3a2a4a,#120a18)}
 #refl .nm{margin-top:2%;font:700 22px Cinzel,serif;color:var(--gold2);text-shadow:0 0 12px #ffcf5a,0 2px 4px #000;letter-spacing:.03em;white-space:nowrap;overflow:hidden}
-#refl .ql{margin:2% auto 0;width:92%;font:italic 600 18px/1.15 "Cormorant Garamond",serif;color:#f3ead2;text-shadow:0 1px 3px #000;overflow:hidden}
+#refl .ql{display:none;margin:2% auto 0;width:92%;font:italic 600 18px/1.15 "Cormorant Garamond",serif;color:#f3ead2;text-shadow:0 1px 3px #000;overflow:hidden}
 #seal{position:absolute;left:50%;top:18.2%;transform:translateX(-50%);padding:.4vh 1.6vh;border-radius:99px;background:linear-gradient(90deg,#7a5310,#f2cf6c,#7a5310);color:#1b1004;font:900 clamp(10px,1.45vh,17px) Cinzel,serif;letter-spacing:.08em;box-shadow:0 0 18px #ffcf5a;opacity:0;transition:opacity .8s;white-space:nowrap}
 #seal.on{opacity:1}
 /* cartas */
@@ -72,12 +72,15 @@ button{font-family:inherit;cursor:pointer}
 #timer svg{width:100%;height:100%;transform:rotate(-90deg)}
 #timer b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 clamp(12px,2vh,24px) Cinzel,serif;color:#fff3c8;text-shadow:0 0 8px #000,0 0 3px #000}
 /* caixa da resposta (estado 4) */
-#ans{position:absolute;left:3.5%;right:3.5%;bottom:2.4%;max-height:31%;display:flex;flex-direction:column;padding:1.5vh 2vh 1.7vh;border-radius:1.6vh;
+#ans{position:absolute;left:3.5%;right:3.5%;bottom:2.4%;max-height:34%;display:flex;flex-direction:column;padding:1.5vh 2vh 1.7vh;border-radius:1.6vh;
   background:linear-gradient(180deg,#180c14ee,#0b0609f2);border:1px solid #e8c46a;box-shadow:0 0 0 .35vh #0b0609,0 0 0 .5vh #e8c46a66,0 1vh 4vh #000,inset 0 0 3vh #e8c46a22;
   opacity:0;transform:translateY(3vh);transition:opacity .9s,transform .9s;pointer-events:none;overflow:hidden}
 #ans.on{opacity:1;transform:none}
 #ans .ah{font:700 clamp(11px,1.65vh,19px) Cinzel,serif;color:var(--gold);letter-spacing:.05em;margin-bottom:.7vh;display:flex;gap:.8vh;align-items:center;white-space:nowrap;overflow:hidden}
 #ans .ah span{overflow:hidden;text-overflow:ellipsis}
+#ans .aq{flex:none;overflow:hidden;font:italic 600 18px/1.18 "Cormorant Garamond",serif;color:#e9d9ae;text-shadow:0 1px 2px #000;padding-bottom:.7vh;margin-bottom:.8vh;border-bottom:1px solid #e8c46a44}
+#ans .aq:empty{display:none}
+#ans.wait .at{display:none}
 #ans .at{flex:1;min-height:0;overflow:hidden;font:500 clamp(14px,2vh,25px)/1.26 "Cormorant Garamond",serif;color:#f8f0dc;text-shadow:0 1px 2px #000}
 #ans .at::after{content:'▍';color:var(--gold);opacity:.8;animation:blink 1s steps(2) infinite}
 #ans.done .at::after{content:''}
@@ -156,7 +159,7 @@ button{font-family:inherit;cursor:pointer}
   <div id="title"><h1>ESPELHO, ESPELHO MEU...</h1><p id="cta">Digite <b>ESPELHO</b> + a sua pergunta no chat</p></div>
   <div id="queue"></div>
   <div id="status"></div>
-  <div id="ans"><div class="ah" id="aH"></div><div class="at" id="aT"></div></div>
+  <div id="ans"><div class="ah" id="aH"></div><div class="aq" id="aQ"></div><div class="at" id="aT"></div></div>
   </div>
  </div>
 </div>
@@ -231,8 +234,8 @@ button{font-family:inherit;cursor:pointer}
 window.addEventListener('error',e=>{const b=document.getElementById('err');if(b){b.hidden=false;b.textContent='Erro: '+(e.message||e);setTimeout(()=>b.hidden=true,8000);}});
 </script>
 <script src="js/tarot.js?v=1"></script>
-<script src="js/live.js?v=2"></script>
-<script src="js/app.js?v=2"></script>
+<script src="js/live.js?v=3"></script>
+<script src="js/app.js?v=3"></script>
 <script>
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});
 </script>
