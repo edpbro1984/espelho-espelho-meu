@@ -237,8 +237,9 @@ window.addEventListener('error',e=>{const b=document.getElementById('err');if(b)
 </script>
 <script src="js/tarot.js?v=1"></script>
 <script src="js/live.js?v=4"></script>
-<script src="js/app.js?v=15"></script>
+<script src="js/app.js?v=16"></script>
 <script src="js/horo.js?v=1"></script>
+<script src="js/cig.js?v=1"></script>
 <script>
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});
 </script>
@@ -270,10 +271,11 @@ var STYLES=[
   {id:'mago',name:'🧙 Mago Ancião'},
   {id:'vidente',name:'🔮 Vidente'},
   {id:'nevoa',name:'🌫️ Vulto na Névoa'},
+  {id:'cigana',name:'🔮 Cigana (imagem animada)'},
   {id:'real',name:'📹 Sem filtro (rosto real)'}
 ];
 var SIZES=[{k:'P',w:.24},{k:'M',w:.34},{k:'G',w:.46}];
-var S={on:false,style:(function(){try{var v=localStorage.getItem('camf-style');if(v!==null&&+v>=0&&+v<15)return +v;}catch(_){}return 14;})(),lastDraw:0,size:1,paused:false,hidden:false,stream:null,lm:null,lmLoading:null,lmErr:null,forceCPU:false,detErr:0,
+var S={on:false,style:(function(){try{var v=localStorage.getItem('camf-style');if(v!==null&&+v>=0&&+v<16)return +v;}catch(_){}return 14;})(),lastDraw:0,size:1,paused:false,hidden:false,stream:null,lm:null,lmLoading:null,lmErr:null,forceCPU:false,detErr:0,
   lastDet:0,lastVF:-1,face:false,lostAt:0,failed:'',rafId:0,slow:0,lastT:0,
   x:NaN,y:NaN,dragging:null,ctrlT:0,corner:'dir',L:null,TL:null,tri:null,oval:null,parts:[],seen:0};
 function cl(v,a,b){return v<a?a:v>b?b:v;}
@@ -372,7 +374,7 @@ addEventListener('resize',function(){if(S.on)place(false);});
 box.addEventListener('pointerdown',function(e){S.dragging={x:e.clientX,y:e.clientY,sx:S.x,sy:S.y,id:e.pointerId,mv:false};try{box.setPointerCapture(e.pointerId);}catch(_){}});
 box.addEventListener('pointermove',function(e){var d=S.dragging;if(!d||d.id!==e.pointerId)return;var dx=e.clientX-d.x,dy=e.clientY-d.y;
   if(!d.mv&&dx*dx+dy*dy>64)d.mv=true;if(d.mv){S.x=d.sx+dx;S.y=d.sy+dy;place(false);}});
-function up(e){var d=S.dragging;if(!d||d.id!==e.pointerId)return;S.dragging=null;if(!d.mv){showCtl();if(S.on&&!S.lm&&!S.lmLoading&&STYLES[S.style].id!=='real'&&STYLES[S.style].id!=='nevoa')loadLM();}}
+function up(e){var d=S.dragging;if(!d||d.id!==e.pointerId)return;S.dragging=null;if(!d.mv){showCtl();if(S.on&&!S.lm&&!S.lmLoading&&noAI(STYLES[S.style].id)===false)loadLM();}}
 box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
 function showCtl(){box.classList.add('ctl');clearTimeout(S.ctrlT);S.ctrlT=setTimeout(function(){box.classList.remove('ctl');},3000);}
 
@@ -777,6 +779,15 @@ function drawNevoa(W,H,t){
   var v=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.25,W/2,H/2,Math.max(W,H)*.62);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(10,6,2,.8)');g.fillStyle=v;g.fillRect(0,0,W,H);}
 /* ---------- laço ---------- */
 var hasFilter=('filter' in (cv.getContext('2d')||{}));
+function noAI(id){return id==='real'||id==='nevoa'||id==='cigana';}
+var CIG={img:null,draw:null};
+function drawCigana(W,H,t){
+  if(!CIG.img){CIG.img=new Image();CIG.img.onload=function(){try{CIG.draw=makeCigana(CIG.img);}catch(_){}};CIG.img.src='img/cigana.jpg?v=1';}
+  g.setTransform(1,0,0,1,0,0);g.fillStyle='#0b0708';g.fillRect(0,0,W,H);
+  if(!CIG.draw)return;
+  var talk=!!((window.HORO&&HORO.on)||(window.speechSynthesis&&speechSynthesis.speaking));
+  CIG.draw(g,W,H,t,talk);g.setTransform(1,0,0,1,0,0);
+  if(!CIG.st){CIG.st=1;status('Câmera ligada · '+STYLES[S.style].name);}}
 function drawVideo(W,H,hide){
   if(vid.readyState<2){g.fillStyle='#0b0708';g.fillRect(0,0,W,H);return;}
   g.save();if(hide&&hasFilter)g.filter='blur('+Math.round(W/14)+'px) brightness(.35)';
@@ -788,6 +799,7 @@ function frame(now){S.rafId=0;if(!S.on||S.paused||S.hidden)return;
   try{cover(W,H);g.setTransform(1,0,0,1,0,0);
     if(id==='real'){if(now-S.lastDraw>=66){S.lastDraw=now;drawVideo(W,H,false);}}   /* câmera real: 15 fps, sem IA */
     else if(id==='nevoa'){if(now-S.lastDraw>=50){S.lastDraw=now;drawNevoa(W,H,t);}}   /* vulto na névoa: sem IA */
+    else if(id==='cigana'){if(now-S.lastDraw>=33){S.lastDraw=now;drawCigana(W,H,t);}}   /* cigana: foto animada, sem câmera */
     else{
       try{detect(now,W,H);}catch(_){}
       var track=S.lm&&S.L&&S.tri&&(S.face||now-S.lostAt<350);
@@ -804,7 +816,8 @@ function stopLoop(){if(S.rafId){cancelAnimationFrame(S.rafId);S.rafId=0;}}
 
 function resume(){
   if(!S.on||S.paused||S.hidden)return;
-  startStream().then(function(ok){if(!ok&&S.failed)return;if(ok&&STYLES[S.style].id!=='real'&&STYLES[S.style].id!=='nevoa')loadLM();startLoop();});
+  if(STYLES[S.style].id==='cigana'){stopStream();startLoop();return;}   /* imagem animada: não usa a câmera */
+  startStream().then(function(ok){if(!ok&&S.failed)return;if(ok&&!noAI(STYLES[S.style].id))loadLM();startLoop();});
 }
 function suspend(){stopLoop();stopStream();}
 
@@ -825,7 +838,9 @@ function setOn(on){
 }
 function setStyle(i){S.style=i;try{localStorage.setItem('camf-style',i);}catch(_){}var id=STYLES[i].id;S.parts.length=0;
   lab.textContent=STYLES[i].name;clearTimeout(lab._t);lab._t=setTimeout(function(){lab.textContent='';},2000);
-  if(id!=='real'&&id!=='nevoa'&&S.on&&S.stream)loadLM();
+  if(S.on&&id==='cigana'){stopStream();startLoop();}
+  else if(S.on&&!S.stream&&!S.paused&&!S.hidden)resume();
+  if(!noAI(id)&&S.on&&S.stream)loadLM();
   sync();if(S.on&&S.lm)status('Câmera ligada · '+STYLES[i].name);}
 
 document.addEventListener('visibilitychange',function(){S.hidden=document.hidden;if(S.hidden)suspend();else resume();});
