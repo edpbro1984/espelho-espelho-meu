@@ -145,7 +145,7 @@ function speakNav(text){return new Promise(res=>{try{if(!('speechSynthesis' in w
    GEMINI: leitura (texto) e voz (TTS) com a chave do próprio usuário
    ===================================================================== */
 const GAPI='https://generativelanguage.googleapis.com/v1beta/';
-const SYS='Você é um oráculo sério, sábio e respeitoso que responde através de um espelho místico e das cartas do tarô. Responda EXCLUSIVAMENTE à pergunta feita pelo consulente, cruzando o significado real da carta sorteada com a dúvida específica dele (seja amor, faculdade, trabalho, saúde, decisão ou financeiro). Nunca fuja do assunto, nunca use tom de deboche ou piada, e nunca dê respostas genéricas. Fale diretamente com a pessoa pelo primeiro nome, mencione a carta sorteada e entregue uma orientação clara, acolhedora e objetiva em 3 a 4 frases.';
+const SYS='Você é um oráculo sério, sábio e respeitoso que responde através de um espelho místico e das cartas do tarô. Responda EXCLUSIVAMENTE à pergunta feita pelo consulente, cruzando o significado real da carta sorteada com a dúvida específica dele (seja amor, faculdade, trabalho, saúde, decisão ou financeiro). Nunca fuja do assunto, nunca use tom de deboche ou piada, e nunca dê respostas genéricas. Fale diretamente com a pessoa pelo primeiro nome, mencione a carta sorteada e entregue uma orientação clara, acolhedora e direta em no máximo 2 frases curtas.';
 function fetchT(url,opt,ms){const ac=new AbortController();const t=setTimeout(()=>ac.abort(),ms||20000);return fetch(url,Object.assign({},opt,{signal:ac.signal})).finally(()=>clearTimeout(t));}
 async function gErr(r){let m='';try{const j=await r.json();m=(j.error&&j.error.message)||'';}catch(_){}const e=new Error('HTTP '+r.status+(m?': '+m.slice(0,140):''));e.status=r.status;return e;}
 function verOf(n){const m=n.match(/gemini-(\d+(?:\.\d+)?)/);return m?parseFloat(m[1]):0;}
@@ -164,7 +164,7 @@ async function geminiText(entry,draw){const key=S.gKey;if(!key)throw new Error('
   const first=firstName(entry.name);const pos=draw.length>1?['situação','desafio','conselho']:null;
   const cartas=draw.map((d,i)=>(pos?(i+1)+') '+pos[i]+': ':'')+nomeCarta(d)+' — significado tradicional: '+(d.inv?d.c.i:d.c.n)).join('\n');
   const q=entry.q?`"${entry.q}"`:'(a pessoa não escreveu a pergunta a tempo; dê uma orientação para o momento atual da vida dela)';
-  const user=`Consulente: ${entry.name} (primeiro nome: ${first}).\nPergunta exata: ${q}\n${draw.length>1?'Cartas sorteadas':'Carta sorteada'}:\n${cartas}\n\nResponda em português do Brasil, em 3 a 4 frases curtas (no máximo 75 palavras), em texto corrido para ser lido em voz alta: sem emojis, sem listas, sem markdown e sem aspas.`;
+  const user=`Consulente: ${entry.name} (primeiro nome: ${first}).\nPergunta exata: ${q}\n${draw.length>1?'Cartas sorteadas':'Carta sorteada'}:\n${cartas}\n\nResponda em português do Brasil, em no máximo 2 frases curtas (até 35 palavras no total), em texto corrido para ser lido em voz alta: sem emojis, sem listas, sem markdown e sem aspas.`;
   const body={systemInstruction:{parts:[{text:SYS}]},contents:[{role:'user',parts:[{text:user}]}],generationConfig:{temperature:.85,maxOutputTokens:2048}};
   const go=async m=>fetchT(GAPI+'models/'+encodeURIComponent(m)+':generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)},25000);
   let r=await go(textModel());
@@ -172,7 +172,9 @@ async function geminiText(entry,draw){const key=S.gKey;if(!key)throw new Error('
   if(!r.ok){const e=await gErr(r);if(r.status===429)S.textCool=Date.now()+60000;throw e;}
   const j=await r.json();const parts=((((j.candidates||[])[0]||{}).content||{}).parts||[]).filter(p=>p.text&&!p.thought);
   let t=parts.map(p=>p.text).join(' ').replace(/[*_#`>]+/g,'').replace(/\s+/g,' ').trim();
+  t=shortAns(t,45);
   if(t.length<20)throw new Error('resposta vazia');return t;}
+function shortAns(t,max){const w=t.split(' ');if(w.length<=max)return t;const cut=w.slice(0,max).join(' ');const i=Math.max(cut.lastIndexOf('. '),cut.lastIndexOf('! '),cut.lastIndexOf('? '));return i>40?cut.slice(0,i+1):cut.replace(/[,;:]?$/,'…');}
 async function geminiVoice(text,vn){const key=S.gKey;if(!key||Date.now()<S.ttsCool)return null;
   const body={contents:[{role:'user',parts:[{text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:vn||SET.vName}}}}};
   const r=await fetchT(GAPI+'models/'+encodeURIComponent(ttsModel())+':generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)},22000);
