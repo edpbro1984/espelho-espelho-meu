@@ -89,8 +89,9 @@ button{font-family:inherit;cursor:pointer}
 #ans:before{left:1vh}#ans:after{right:1vh}
 #status{position:absolute;right:2.5%;top:.6%;font:700 clamp(9px,1.2vh,13px) system-ui,sans-serif;opacity:.55;text-align:right;pointer-events:none;max-width:40%}
 /* ===== controles discretos (mesmo padrão dos outros jogos) ===== */
-#bar{position:fixed;right:6px;top:42%;z-index:6;display:flex;flex-direction:column;gap:5px;opacity:.35;transition:opacity .3s}
-#bar:hover,#bar.on{opacity:1}
+#bar{position:fixed;right:6px;top:42%;z-index:6;display:flex;flex-direction:column;gap:5px;opacity:0;pointer-events:none;transition:opacity .3s}
+#bar.on{opacity:1;pointer-events:auto}
+#cfgTools{display:flex;gap:6px;margin:4px 0 8px;clear:both}#cfgTools button{flex:1;min-height:44px!important;font-size:20px!important;margin:0!important;padding:4px!important}#cfgTools button.act{outline:2px solid var(--gold)}
 #bar button{min-width:34px;height:34px;border-radius:10px;border:1px solid #ffffff40;background:#000000a6;color:#fff;font-weight:800;font-size:15px;padding:0 6px}
 #bar button.act{outline:2px solid var(--gold)}
 #tbar{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 12%);z-index:7;width:min(96vw,440px);max-height:52vh;overflow:auto;background:#140a10ee;border:2px solid var(--gold);border-radius:14px;padding:6px 8px 8px;text-align:center;font-family:system-ui,sans-serif}
@@ -107,7 +108,7 @@ button{font-family:inherit;cursor:pointer}
 .toast{background:#140a10d9;border:1px solid #e8c46a66;border-radius:12px;padding:7px 12px;font:700 14px system-ui,sans-serif;max-width:92vw;text-align:center;animation:tin .25s ease-out;transition:opacity .4s}
 @keyframes tin{from{transform:translateY(-8px);opacity:0}to{transform:none;opacity:1}}
 /* config */
-#cfg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;width:min(380px,calc(100vw - 20px));max-height:88vh;overflow:auto;background:#140a10f5;border:2px solid var(--gold);border-radius:16px;padding:12px 14px;font-family:system-ui,sans-serif}
+#cfg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:70;width:min(380px,calc(100vw - 20px));max-height:88vh;overflow:auto;background:#140a10f5;border:2px solid var(--gold);border-radius:16px;padding:12px 14px;font-family:system-ui,sans-serif}
 #cfg h2{margin:12px 0 6px;font:700 13px Cinzel,serif;color:var(--gold);letter-spacing:.08em}
 #cfg input:not([type=range]):not([type=checkbox]),#cfg textarea,#cfg select{font:inherit;font-size:16px;width:100%;padding:10px;border-radius:10px;border:1px solid #ffffff44;background:#ffffff12;color:#fff;margin-bottom:6px}
 #cfg select option{background:#140a10}
@@ -164,7 +165,7 @@ button{font-family:inherit;cursor:pointer}
  </div>
 </div>
 <div id="toasts"></div>
-<div id="bar"><button id="tstB" aria-label="Simulador">🧪</button><button id="volB" aria-label="Som">🔊</button><button id="cfgB" aria-label="Configurações">⚙️</button><button id="fs" aria-label="Tela cheia">⛶</button></div>
+<div id="bar"><button id="cfgB" aria-label="Configurações">⚙️</button></div>
 <div id="tbar" hidden><b>🧪 SIMULADOR — passa pelo mesmo caminho dos eventos da live</b><div class="grid" id="tgrid"></div>
   <div class="sim"><input id="smN" placeholder="Nome de teste" value="Mariana"><input id="smF" placeholder="Foto (link, opcional)">
   <input id="smQ" class="full" placeholder="Pergunta" value="Espelho, espelhinho, será que vou ter sorte no amor?">
@@ -188,6 +189,7 @@ button{font-family:inherit;cursor:pointer}
 </div>
 <div id="cfg" role="dialog" aria-label="Configurações" hidden>
   <button id="cfgX" aria-label="Fechar">✕</button>
+  <div id="cfgTools"><button id="tstB" aria-label="Simulador" title="Simulador">🧪</button><button id="volB" aria-label="Som" title="Som">🔊</button><button id="fs" aria-label="Tela cheia" title="Tela cheia">⛶</button></div>
   <h2>OUTROS JOGOS</h2>
   <div class="row"><button type="button" onclick="location.href='https://edpbro1984.github.io/guerra-de-cores/'">🎨 Guerra de Cores</button><button type="button" onclick="location.href='https://edpbro1984.github.io/guerra-moderna/'">🪖 Guerra Moderna</button></div>
   <div class="row"><button type="button" onclick="location.href='https://edpbro1984.github.io/guerra-pelo-trono/'">👑 Guerra pelo Trono</button><button type="button" onclick="location.href='https://edpbro1984.github.io/batalha-aerea/'">✈️ Batalha Aérea</button></div>
@@ -248,13 +250,13 @@ window.addEventListener('error',e=>{const b=document.getElementById('err');if(b)
 </script>
 <script src="js/tarot.js?v=1"></script>
 <script src="js/live.js?v=4"></script>
-<script src="js/app.js?v=17"></script>
+<script src="js/app.js?v=18"></script>
 <script src="js/horo.js?v=1"></script>
 <script src="js/cig.js?v=1"></script>
 <script>
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});
 </script>
-<script>window.CAMF_CFG={bar:'#bar',before:'#fs',cfg:'#cfg'};</script>
+<script>window.CAMF_CFG={bar:'#cfgTools',before:'#fs',cfg:'#cfg'};</script>
 <script>/* ===== 📷 Câmera com filtro (MediaPipe Face Landmarker) =====
    Filtros que cobrem o rosto INTEIRO e acompanham a cabeça em 3D (malha de 478 pontos).
    O corpo/fundo real continua aparecendo (você está presente), mas o rosto fica coberto.
@@ -860,7 +862,9 @@ document.addEventListener('visibilitychange',function(){S.hidden=document.hidden
 window.AvatarCam={
   setPaused:function(p){p=!!p;if(p===S.paused)return;S.paused=p;if(p)suspend();else resume();},
   setCorner:function(c){S.corner=(c==='esq'||c==='left')?'esq':'dir';S.x=NaN;if(S.on)place(false);},
-  toggle:function(){setOn(!S.on);},isOn:function(){return S.on;}
+  toggle:function(){setOn(!S.on);},isOn:function(){return S.on;},
+  oracle:function(){hookUI();mount();var i=-1;for(var k=0;k<STYLES.length;k++)if(STYLES[k].id==='cigana')i=k;if(i<0)return;
+    S.size=0;bSz.textContent=SIZES[0].k;if(S.style!==i)setStyle(i);if(S.on)place(false);else setOn(true);}
 };
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hookUI);else hookUI();
 sync();
