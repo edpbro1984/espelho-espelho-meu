@@ -441,6 +441,7 @@ function syncCfg(){syncVoz();$('sTrig').value=SET.trig;$('sAny').checked=SET.any
 function readIntro(){return{u:$('iu').value.trim().replace(/^@/,''),k:$('ik').value.trim(),g:$('ig').value.trim()};}
 function startGame(sim){S.sim=!!sim;S.test=!!sim;S.started=true;audioUnlock();fs();wake();$('cfg').hidden=true;$('intro').hidden=true;
   $('tbar').hidden=true;$('tstB').classList.remove('act');setPhase('idle');paintStatus();
+  setTimeout(()=>{try{window.AvatarCam&&window.AvatarCam.oracle&&window.AvatarCam.oracle();}catch(_){}},400);
   if(sim){S.gKey='';setStatus('🧪 Modo simulação: sem APIs, leitura reserva + voz do navegador');toast('🧪 Modo simulação: use o 🧪 para mandar perguntas e presentes de teste',4500);}}
 async function enterLive(c){if(!c.u||!c.k){$('ist').textContent='⚠️ Preencha o seu @ e a chave da Euler Stream';return false;}
   putCred(c);S.gKey=c.g||'';startGame(false);connect(c.u,c.k);
@@ -465,7 +466,7 @@ function bindUI(){const c=getCred();$('iu').value=c.u||'';$('ik').value=c.k||'';
   $('cfgB').onclick=()=>{$('cfg').hidden=!$('cfg').hidden;if(!$('cfg').hidden)syncCfg();};$('cfgX').onclick=()=>{$('cfg').hidden=true;};
   $('fs').onclick=()=>fs(true);
   $('volB').onclick=()=>{audioUnlock();SET.som=!SET.som;if(!SET.som)stopVoice();saveSet();syncCfg();};
-  $('tstB').onclick=()=>{const t=$('tbar');t.hidden=!t.hidden;$('tstB').classList.toggle('act',!t.hidden);};
+  $('tstB').onclick=()=>{const t=$('tbar');t.hidden=!t.hidden;if(!t.hidden)$('cfg').hidden=true;$('tstB').classList.toggle('act',!t.hidden);};
   const on=(id,ev,f)=>$(id).addEventListener(ev,f);
   on('sTrig','change',e=>{SET.trig=e.target.value||DEF.trig;saveSet();});on('sAny','change',e=>{SET.any=e.target.checked;saveSet();});
   on('sGiftMode','change',e=>{SET.giftMode=e.target.value;saveSet();syncCfg();});on('sGiftList','change',e=>{SET.giftList=e.target.value;saveSet();});
