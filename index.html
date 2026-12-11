@@ -213,12 +213,23 @@ button{font-family:inherit;cursor:pointer}
   <h2>VOZ E SOM</h2>
   <div class="opt"><span>Som ligado</span><input type="checkbox" id="sSom"></div>
   <div class="opt"><span>Volume</span><input id="vol" type="range" min="0" max="1" step="0.05"></div>
-  <div class="opt"><span>Voz do oráculo</span><select id="sVoice"><option value="gemini">Gemini (sua chave)</option><option value="nav">Voz do navegador</option><option value="off">Sem voz, só som</option></select></div>
+  <div class="opt"><span>Voz do oráculo</span><select id="sVoice"><option value="gemini">Gemini (sua chave)</option><option value="nav">Voz feminina do navegador (sem limite)</option><option value="off">Sem voz, só som</option></select></div>
   <div class="opt"><span>Assistente (agradece e lê a pergunta)</span><select id="sNarr"><option value="nav">Voz feminina do celular (grátis)</option><option value="gemini">Gemini (gasta cota)</option><option value="off">Desligada</option></select></div>
   <div class="opt"><span>Timbre da assistente (Gemini)</span><select id="sNarrV"><option>Kore</option><option>Aoede</option><option>Despina</option><option>Leda</option><option>Zephyr</option><option>Achernar</option></select></div>
   <div class="opt"><span>Timbre (Gemini)</span><select id="sVName"><option>Charon</option><option>Gacrux</option><option>Algenib</option><option>Orus</option><option>Sulafat</option><option>Vindemiatrix</option><option>Kore</option><option>Despina</option><option>Achernar</option></select></div>
   <div class="opt"><span>Velocidade da digitação</span><input id="sType" type="range" min="10" max="80" step="5"></div>
-  <div class="opt"><span>Eco místico na voz</span><input type="checkbox" id="sEcho"></div>
+  <div class="opt"><span>Eco na voz do Gemini</span><input type="checkbox" id="sEcho"></div>
+  <h2>AJUSTE DA VOZ DO CELULAR</h2>
+  <div class="opt"><span>Uma voz só (o oráculo lê tudo)</span><input type="checkbox" id="sOne"></div>
+  <div class="opt fem2"><span>Voz da assistente</span><select id="sFV" style="max-width:56%"></select></div>
+  <div class="opt fem2"><span>Tom da assistente <b id="vFP"></b></span><input id="sFP" type="range" min="0.5" max="2" step="0.05"></div>
+  <div class="opt fem2"><span>Velocidade da assistente <b id="vFR"></b></span><input id="sFR" type="range" min="0.5" max="1.6" step="0.02"></div>
+  <div class="opt"><span>Qual voz do celular</span><select id="sOV" style="max-width:56%"></select></div>
+  <div class="opt"><span>Tom do oráculo <b id="vOP"></b></span><input id="sOP" type="range" min="0.5" max="2" step="0.05"></div>
+  <div class="opt"><span>Velocidade do oráculo <b id="vOR"></b></span><input id="sOR" type="range" min="0.5" max="1.6" step="0.02"></div>
+  <div class="opt"><span>Efeito místico</span><select id="sAura"><option value="nevoa">🌫️ Névoa (grave + sinos)</option><option value="sinos">🔔 Sinos</option><option value="cristal">💎 Cristal</option><option value="caverna">🕳️ Caverna (bem grave)</option><option value="templo">🛕 Templo</option><option value="off">Sem efeito</option></select></div>
+  <div class="opt"><span>Intensidade do efeito <b id="vAuraV"></b></span><input id="sAuraV" type="range" min="0" max="1" step="0.05"></div>
+  <div class="row"><button id="sVTest">🔊 Ouvir teste</button><button id="sVReset">↺ Padrão</button></div>
   <h2>MODELOS DO GEMINI</h2>
   <div class="opt"><span>Leitura</span><input class="n" id="sMText" style="max-width:56%"></div>
   <div class="opt"><span>Voz</span><input class="n" id="sMTts" style="max-width:56%"></div>
@@ -237,7 +248,7 @@ window.addEventListener('error',e=>{const b=document.getElementById('err');if(b)
 </script>
 <script src="js/tarot.js?v=1"></script>
 <script src="js/live.js?v=4"></script>
-<script src="js/app.js?v=16"></script>
+<script src="js/app.js?v=17"></script>
 <script src="js/horo.js?v=1"></script>
 <script src="js/cig.js?v=1"></script>
 <script>
@@ -275,7 +286,7 @@ var STYLES=[
   {id:'real',name:'📹 Sem filtro (rosto real)'}
 ];
 var SIZES=[{k:'P',w:.24},{k:'M',w:.34},{k:'G',w:.46}];
-var S={on:false,style:(function(){try{var v=localStorage.getItem('camf-style');if(v!==null&&+v>=0&&+v<16)return +v;}catch(_){}return 14;})(),lastDraw:0,size:1,paused:false,hidden:false,stream:null,lm:null,lmLoading:null,lmErr:null,forceCPU:false,detErr:0,
+var S={on:false,style:(function(){try{var v=localStorage.getItem('camf-style');if(v!==null&&+v>=0&&+v<17)return +v;}catch(_){}return 14;})(),lastDraw:0,size:1,paused:false,hidden:false,stream:null,lm:null,lmLoading:null,lmErr:null,forceCPU:false,detErr:0,
   lastDet:0,lastVF:-1,face:false,lostAt:0,failed:'',rafId:0,slow:0,lastT:0,
   x:NaN,y:NaN,dragging:null,ctrlT:0,corner:'dir',L:null,TL:null,tri:null,oval:null,parts:[],seen:0};
 function cl(v,a,b){return v<a?a:v>b?b:v;}
