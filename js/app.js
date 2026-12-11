@@ -265,17 +265,18 @@ function setPhase(p){S.phase=p;const sc=$('scene');sc.classList.toggle('z1',p===
 function showRefl(e){const ph=$('rPh');ph.innerHTML=e.photo?`<img src="${esc(e.photo)}" referrerpolicy="no-referrer" alt="">`:`<div class="ini">${esc(firstName(e.name).charAt(0))}</div>`;
   const im=ph.querySelector('img');if(im)im.onerror=()=>{ph.innerHTML=`<div class="ini">${esc(firstName(e.name).charAt(0))}</div>`;};
   $('rNm').textContent=cleanFull(e.name);setReflQ(e.q);$('refl').classList.add('on');}
-/* encaixa nome e pergunta inteiros dentro do vidro (diminui a letra em vez de cortar) */
-function fitRefl(){const g=$('glass'),gh=g.clientHeight,gw=g.clientWidth;if(!gh)return;const nm=$('rNm'),ql=$('rQ');
-  let f=Math.max(12,gh*.075);nm.style.fontSize=f+'px';while(nm.scrollWidth>nm.clientWidth+1&&f>10){f-=1;nm.style.fontSize=f+'px';}
-  const maxH=gh*.30;let q=Math.max(11,gh*.062);ql.style.fontSize=q+'px';ql.style.maxHeight='none';
-  while(ql.scrollHeight>maxH&&q>10){q-=.5;ql.style.fontSize=q+'px';}
-  if(ql.scrollHeight>maxH){const full=ql.dataset.full||'';let w=full.split(' ');while(w.length>3&&ql.scrollHeight>maxH){w.pop();ql.textContent='“'+w.join(' ')+'…”';}}}
-function setReflQ(q){const ql=$('rQ');ql.dataset.full=q||'';ql.textContent=q?'“'+q+'”':'✦ faça a sua pergunta no chat ✦';requestAnimationFrame(fitRefl);setTimeout(fitRefl,400);}
+/* nome inteiro no espelho; a pergunta fica no quadro abaixo do espelho */
+function fitRefl(){const g=$('glass'),gh=g.clientHeight;if(gh){const nm=$('rNm');let f=Math.max(12,gh*.085);nm.style.fontSize=f+'px';while(nm.scrollWidth>nm.clientWidth+1&&f>10){f-=1;nm.style.fontSize=f+'px';}}
+  const aq=$('aQ');if(!aq.textContent)return;const maxH=SH*(($('ans').classList.contains('wait'))?.2:.05);let q=Math.max(13,SH*.024);aq.style.fontSize=q+'px';
+  while(aq.scrollHeight>maxH&&q>11){q-=.5;aq.style.fontSize=q+'px';}
+  if(aq.scrollHeight>maxH){let w=(aq.dataset.full||'').split(' ');while(w.length>3&&aq.scrollHeight>maxH){w.pop();aq.textContent='“'+w.join(' ')+'…”';}}}
+function setReflQ(q){const aq=$('aQ'),A=$('ans');aq.dataset.full=q||'';aq.textContent=q?'“'+q+'”':'✦ faça a sua pergunta no chat ✦';
+  if(!A.classList.contains('done')&&S.phase!=='reveal'){A.classList.add('wait');$('aH').innerHTML=`🔮 <span>${esc(firstName(S.cur?S.cur.name:''))} pergunta ao espelho</span>`;}
+  A.classList.add('on');requestAnimationFrame(fitRefl);setTimeout(fitRefl,400);}
 function timerRun(sec,stopFn){return new Promise(res=>{const arc=$('tArc'),num=$('tNum'),T=$('timer');T.classList.add('on');const t0=performance.now();let lastS=-1;S.timer=true;
   const step=()=>{const el=(performance.now()-t0)/1000,left=Math.max(0,sec-el);arc.style.strokeDashoffset=String(276.5*(1-left/sec));const s=Math.ceil(left);num.textContent=s;
     if(s!==lastS&&s<=5&&s>0)sfx('tick');lastS=s;if(left<=0||(stopFn&&stopFn())||S.skip||!S.started){S.timer=false;T.classList.remove('on');return res();}requestAnimationFrame(step);};step();});}
-async function idleScene(){setPhase('idle');$('refl').classList.remove('on');$('ans').classList.remove('on','done');
+async function idleScene(){setPhase('idle');$('refl').classList.remove('on');$('ans').classList.remove('on','done','wait');$('aQ').textContent='';
   for(const c of [...$('cards').children]){c.style.opacity=0;setTimeout(()=>c.remove(),1000);}await sleep(1100);}
 async function consult(e){e.stage=0;
   /* Estado 2: consulente no espelho */
@@ -295,7 +296,7 @@ async function consult(e){e.stage=0;
   if(S.skip||!S.started)return;
   /* Estado 4: revelação */
   e.stage=3;setPhase('reveal');parkCards(els);sfx('reveal');await sleep(700);
-  $('aH').innerHTML=`🔮 <span>${esc(firstName(e.name))} · ${esc(draw.map(nomeCarta).join(' · '))}</span>`;$('aT').textContent='';$('ans').classList.add('on');
+  $('aH').innerHTML=`🔮 <span>${esc(firstName(e.name))} · ${esc(draw.map(nomeCarta).join(' · '))}</span>`;$('aT').textContent='';$('ans').classList.remove('wait');$('ans').classList.add('on');requestAnimationFrame(fitRefl);
   const dur=buf?buf.duration:null;const typing=typeText(R.t,dur);
   let voice;if(buf)voice=playBuffer(buf);else if(SET.voice!=='off'&&SET.som)voice=speakNav(R.t);else voice=sleep(R.t.length/ (+SET.type||28)*1000);
   await Promise.all([typing,voice]);$('ans').classList.add('done');
