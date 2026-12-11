@@ -14,8 +14,10 @@ function setStatus(t){const e=$('st');if(e)e.textContent=t;S.stTxt=t;paintStatus
 
 /* ---------------- configurações (salvas só neste navegador) ---------------- */
 const DEF={trig:'espelho, espelhinho, oráculo, oraculo',any:false,giftMode:'all',giftList:'Rose, Heart Me, Perfume, Finger Heart',giftMin:1,gift3:99,
-  timer:30,hold:5,inv:0.35,qmax:40,som:true,vol:.9,voice:'gemini',vName:'Charon',narr:'nav',narrV:'Kore',type:28,echo:true,mText:'',mTts:'',mLock:false};
+  timer:30,hold:5,inv:0.35,qmax:40,som:true,vol:.9,voice:'nav',vName:'Kore',narr:'nav',narrV:'Kore',type:28,echo:true,mText:'',mTts:'',mLock:false,fv:'',fp:1.15,fr:1.03,ov:'',op:.92,or:.86,aura:'nevoa',auraV:.5,oneV:true};
 const SET=Object.assign({},DEF,(()=>{try{return JSON.parse(localStorage.getItem(PFX+'-set')||'{}');}catch(_){return{};}})());
+/* v17: duas vozes femininas do navegador (sem cota); Gemini voz fica opcional */
+if(!SET.fem17){SET.fem17=true;SET.voice='nav';if(SET.narr==='gemini')SET.narr='nav';try{localStorage.setItem(PFX+'-set',JSON.stringify(SET));}catch(_){}}
 function saveSet(){try{localStorage.setItem(PFX+'-set',JSON.stringify(SET));}catch(_){}}
 function getCred(){try{return JSON.parse(localStorage.getItem(PFX+'-cred')||'{}');}catch(_){return{};}}
 function putCred(c){try{localStorage.setItem(PFX+'-cred',JSON.stringify(c));}catch(_){}}
@@ -153,21 +155,35 @@ function playBuffer(buf){return new Promise(res=>{audioUnlock();const s=AC.creat
   if(SET.echo){const dl=AC.createDelay(1);dl.delayTime.value=.26;const fb=AC.createGain();fb.gain.value=.22;const w=AC.createGain();w.gain.value=.22;g.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(w);w.connect(MG);const rv=AC.createGain();rv.gain.value=.25;g.connect(rv);rv.connect(REV);}
   curSrc=s;s.onended=()=>{if(curSrc===s)curSrc=null;res();};s.start();});}
 let ptVoice=null;
-function pickVoice(){try{const v=speechSynthesis.getVoices();ptVoice=v.find(x=>/pt[-_]BR/i.test(x.lang)&&/google|natural|neural|online/i.test(x.name))||v.find(x=>/pt[-_]BR/i.test(x.lang))||v.find(x=>/^pt/i.test(x.lang))||null;}catch(_){}}
+const FEM=/female|feminin|luciana|francisca|vit[oó]ria|maria|thalita|leila|camila|raquel|joana|catarina|-afs|-pte|-ptd|-pta/i,MASC=/male\b|masculin|daniel|ant[oô]nio|donato|fabio|humberto|julio|valerio|nicolau|-ptc|-ptb/i;
+function byName(n){if(!n)return null;try{return speechSynthesis.getVoices().find(x=>x.name===n)||null;}catch(_){return null;}}
+function ptVoices(){try{return speechSynthesis.getVoices().filter(x=>/^pt/i.test(x.lang));}catch(_){return[];}}
+function pickVoice(){try{if(!fVoice)pickFem();const v=speechSynthesis.getVoices().filter(x=>/^pt/i.test(x.lang)&&!MASC.test(x.name)&&x!==fVoice);
+  ptVoice=v.find(x=>/pt[-_]BR/i.test(x.lang)&&FEM.test(x.name))||v.find(x=>/pt[-_]BR/i.test(x.lang))||v.find(x=>/pt[-_]PT/i.test(x.lang)&&FEM.test(x.name))||fVoice||null;}catch(_){}}
 try{speechSynthesis.onvoiceschanged=()=>{pickVoice();pickFem();};pickVoice();}catch(_){}
 /* assistente: voz feminina que agradece e lê a pergunta */
 let fVoice=null;function pickFem(){try{const v=speechSynthesis.getVoices().filter(x=>/^pt/i.test(x.lang));
-  fVoice=v.find(x=>/pt[-_]BR/i.test(x.lang)&&/female|feminin|luciana|francisca|vit[oó]ria|maria|thalita|leila|-afs|-pte|-ptd/i.test(x.name))||v.find(x=>/pt[-_]BR/i.test(x.lang))||v[0]||null;}catch(_){}}
-function speakFem(text){return new Promise(res=>{try{if(!('speechSynthesis' in window)||!SET.som)return res(false);const was=speechSynthesis.speaking||speechSynthesis.pending;if(was)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);
-  if(!fVoice)pickFem();if(fVoice)u.voice=fVoice;u.lang='pt-BR';u.rate=1.03;u.pitch=1.15;u.volume=Math.min(1,SET.vol+.1);
+  fVoice=v.find(x=>/pt[-_]BR/i.test(x.lang)&&FEM.test(x.name))||v.find(x=>/pt[-_]BR/i.test(x.lang)&&!MASC.test(x.name))||v.find(x=>/pt[-_]BR/i.test(x.lang))||v[0]||null;}catch(_){}}
+function speakFem(text){if(SET.oneV!==false)return speakNav(text);return new Promise(res=>{try{if(!('speechSynthesis' in window)||!SET.som)return res(false);const was=speechSynthesis.speaking||speechSynthesis.pending;if(was)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);
+  if(!fVoice)pickFem();const fv=byName(SET.fv)||fVoice;if(fv)u.voice=fv;u.lang='pt-BR';u.rate=+SET.fr||1.03;u.pitch=+SET.fp||1.15;u.volume=Math.min(1,SET.vol+.1);
   let done=false;const end=()=>{if(!done){done=true;res(true);}};u.onend=end;u.onerror=end;setTimeout(end,text.length*90+3000);setTimeout(()=>{try{speechSynthesis.resume();speechSynthesis.speak(u);}catch(_){end();}},was?250:30);}catch(_){res(false);}});}
 async function narrate(text){if(!SET.som||SET.narr==='off'||!text)return;
   if(SET.narr==='gemini'&&!S.sim&&S.gKey){try{const b=await Promise.race([geminiVoice(text,SET.narrV),sleep(6000).then(()=>null)]);if(b&&!S.skip)return playBuffer(b);}catch(err){console.warn('[espelho] assistente → navegador:',err.message);}}
   return speakFem(text);}
 function narrQ(q){return String(q||'').replace(/\s+/g,' ').trim().slice(0,220);}
+/* aura mística: a voz do navegador não passa pelo áudio da página, então o eco vira um véu de som em volta dela */
+function aura(maxMs){const ty=SET.aura||'nevoa',lv=Math.max(0,Math.min(1,+SET.auraV));if(ty==='off'||!lv||!SET.som)return()=>{};audioUnlock();if(!AC)return()=>{};const t=AC.currentTime,out=AC.createGain();out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(lv,t+1.2);out.connect(MG);out.connect(REV);
+  const PADS={nevoa:[[110,'sine',.05],[164.8,'sine',.035],[220.6,'triangle',.012],[329.2,'sine',.01]],caverna:[[55,'sine',.07],[82.4,'sine',.05],[110.3,'triangle',.02]],cristal:[[880,'sine',.008],[1318.5,'sine',.006],[1760.4,'sine',.004]],sinos:[],templo:[[98,'sawtooth',.006],[146.8,'sine',.04],[196.2,'sine',.025]]};
+  const BELLS={nevoa:[1318.5,1567.98,1975.5,2093,2637],sinos:[1046.5,1318.5,1567.98,2093,2637,3136],cristal:[2093,2637,3136,3520],caverna:[],templo:[392,523.25,587.3]};
+  const pad=PADS[ty]||PADS.nevoa,bells=BELLS[ty]||[];
+  const os=pad.map(([f,ty,v])=>{const o=AC.createOscillator(),g=AC.createGain(),l=AC.createOscillator(),lg=AC.createGain();o.type=ty;o.frequency.value=f;g.gain.value=v;
+    l.frequency.value=.15+Math.random()*.2;lg.gain.value=v*.6;l.connect(lg);lg.connect(g.gain);o.connect(g);g.connect(out);o.start();l.start();return[o,l];});
+  const iv=setInterval(()=>{if(!AC||!bells.length)return;const b=bells[Math.random()*bells.length|0];tone(b,AC.currentTime,2.6,.022*lv*2);tone(b*2.01,AC.currentTime,1.2,.006*lv*2);},ty==='sinos'?1100:1700);
+  let off=false;const stop=()=>{if(off)return;off=true;clearInterval(iv);clearTimeout(cap);try{const n=AC.currentTime;out.gain.cancelScheduledValues(n);out.gain.setValueAtTime(out.gain.value,n);out.gain.linearRampToValueAtTime(0,n+1.4);os.forEach(([o,l])=>{o.stop(n+1.5);l.stop(n+1.5);});}catch(_){}};
+  const cap=setTimeout(stop,Math.min(maxMs||20000,40000));return stop;}
 function speakNav(text){return new Promise(res=>{try{if(!('speechSynthesis' in window)||!SET.som)return res(false);const was=speechSynthesis.speaking||speechSynthesis.pending;if(was)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);
-  if(!ptVoice)pickVoice();if(ptVoice)u.voice=ptVoice;u.lang='pt-BR';u.rate=.92;u.pitch=.8;u.volume=Math.min(1,SET.vol+.1);
-  let done=false;const end=()=>{if(!done){done=true;res(true);}};u.onend=end;u.onerror=end;setTimeout(end,text.length*95+4000);setTimeout(()=>{try{speechSynthesis.resume();speechSynthesis.speak(u);}catch(_){end();}},was?250:30);}catch(_){res(false);}});}
+  if(!ptVoice)pickVoice();const ov=byName(SET.ov)||ptVoice;if(ov)u.voice=ov;u.lang='pt-BR';u.rate=+SET.or||.86;u.pitch=+SET.op||.92;const stopA=aura(text.length*85+2500);u.volume=Math.min(1,SET.vol+.1);
+  let done=false;const end=()=>{if(!done){done=true;stopA();res(true);}};u.onend=end;u.onerror=end;setTimeout(end,text.length*95+4000);setTimeout(()=>{try{speechSynthesis.resume();speechSynthesis.speak(u);}catch(_){end();}},was?250:30);}catch(_){res(false);}});}
 
 /* =====================================================================
    GEMINI: leitura (texto) e voz (TTS) com a chave do próprio usuário
@@ -414,7 +430,10 @@ function fs(toggle){try{const d=document.documentElement;if(toggle&&document.ful
 let wl=null;async function wake(){try{if('wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null);}}catch(_){}}
 /* tela sempre acesa: pede de novo ao voltar pro app e confere a cada 20 s */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake();});setInterval(()=>{if(!document.hidden&&!wl)wake();},20000);wake();
-function syncCfg(){$('sTrig').value=SET.trig;$('sAny').checked=SET.any;$('sGiftMode').value=SET.giftMode;$('sGiftList').value=SET.giftList;$('sGiftMin').value=SET.giftMin;$('sGift3').value=SET.gift3;
+function fillVoices(){const L=ptVoices();['sFV','sOV'].forEach(id=>{const el=$(id);if(!el)return;const cur=id==='sFV'?SET.fv:SET.ov;el.innerHTML='<option value="">Automática</option>'+L.map(v=>`<option value="${esc(v.name)}">${esc(v.name.replace(/^(Google|Microsoft)\s*/,''))} (${esc(v.lang)})</option>`).join('');el.value=cur;if(el.value!==cur)el.value='';});}
+function syncVoz(){if(!$('sFP'))return;fillVoices();$('sOne').checked=SET.oneV!==false;document.querySelectorAll('.fem2').forEach(e=>e.hidden=SET.oneV!==false);$('sFP').value=SET.fp;$('sFR').value=SET.fr;$('sOP').value=SET.op;$('sOR').value=SET.or;$('sAura').value=SET.aura;$('sAuraV').value=SET.auraV;
+  $('vFP').textContent=(+SET.fp).toFixed(2);$('vFR').textContent=(+SET.fr).toFixed(2);$('vOP').textContent=(+SET.op).toFixed(2);$('vOR').textContent=(+SET.or).toFixed(2);$('vAuraV').textContent=Math.round(SET.auraV*100)+'%';}
+function syncCfg(){syncVoz();$('sTrig').value=SET.trig;$('sAny').checked=SET.any;$('sGiftMode').value=SET.giftMode;$('sGiftList').value=SET.giftList;$('sGiftMin').value=SET.giftMin;$('sGift3').value=SET.gift3;
   $('sTimer').value=SET.timer;$('sHold').value=SET.hold;$('sInv').value=String(SET.inv);$('sQMax').value=SET.qmax;$('sSom').checked=SET.som;$('vol').value=SET.vol;$('sVoice').value=SET.voice;$('sNarr').value=SET.narr;$('sNarrV').value=SET.narrV;$('sVName').value=SET.vName;
   $('sType').value=SET.type;$('sEcho').checked=SET.echo;$('sMText').value=SET.mText;$('sMTts').value=SET.mTts;$('sGiftList').hidden=SET.giftMode!=='list';
   $('sGiftMin').closest('.opt').hidden=SET.giftMode!=='min';setVol();
@@ -454,7 +473,12 @@ function bindUI(){const c=getCred();$('iu').value=c.u||'';$('ik').value=c.k||'';
   on('sTimer','change',e=>{SET.timer=+e.target.value;saveSet();});on('sHold','change',e=>{SET.hold=+e.target.value;saveSet();});on('sInv','change',e=>{SET.inv=+e.target.value;saveSet();});
   on('sQMax','change',e=>{SET.qmax=+e.target.value;saveSet();});on('sSom','change',e=>{SET.som=e.target.checked;if(!SET.som)stopVoice();saveSet();setVol();});
   on('vol','input',e=>{audioUnlock();SET.vol=+e.target.value;SET.som=true;saveSet();setVol();});on('sVoice','change',e=>{SET.voice=e.target.value;saveSet();});on('sNarr','change',e=>{SET.narr=e.target.value;saveSet();});on('sNarrV','change',e=>{SET.narrV=e.target.value;saveSet();});on('sVName','change',e=>{SET.vName=e.target.value;saveSet();});
-  on('sType','input',e=>{SET.type=+e.target.value;saveSet();});on('sEcho','change',e=>{SET.echo=e.target.checked;saveSet();});
+  on('sType','input',e=>{SET.type=+e.target.value;saveSet();});
+  ['FP:fp','FR:fr','OP:op','OR:or','AuraV:auraV'].forEach(x=>{const[id,k]=x.split(':');on('s'+id,'input',e=>{SET[k]=+e.target.value;saveSet();syncVoz();});});
+  on('sOne','change',e=>{SET.oneV=e.target.checked;saveSet();syncVoz();});on('sFV','change',e=>{SET.fv=e.target.value;saveSet();});on('sOV','change',e=>{SET.ov=e.target.value;saveSet();});on('sAura','change',e=>{SET.aura=e.target.value;saveSet();});
+  $('sVReset').onclick=()=>{['fv','fp','fr','ov','op','or','aura','auraV','oneV'].forEach(k=>SET[k]=DEF[k]);saveSet();syncVoz();toast('↺ Vozes no padrão');};
+  $('sVTest').onclick=async()=>{audioUnlock();stopVoice();if(SET.oneV===false){await speakFem('Olá! Eu sou a assistente do espelho.');await sleep(300);}await speakNav('Eu sou o oráculo. As cartas já conhecem a sua pergunta.');};
+  try{speechSynthesis.addEventListener('voiceschanged',()=>{if(!$('cfg').hidden)fillVoices();});}catch(_){}on('sEcho','change',e=>{SET.echo=e.target.checked;saveSet();});
   on('sMText','change',e=>{SET.mText=e.target.value.trim();SET.mLock=true;saveSet();});on('sMTts','change',e=>{SET.mTts=e.target.value.trim();SET.mLock=true;saveSet();});
   $('sDetect').onclick=async()=>{const k=$('g').value.trim()||S.gKey;if(!k)return toast('Cole a API Key do Gemini primeiro');SET.mLock=false;$('gst').textContent='🔎 Procurando modelos…';
     try{const m=await detectModels(k,true);$('gst').textContent='✦ Leitura: '+(m.txt||'—')+' · Voz: '+(m.tts||'—');}catch(e){$('gst').textContent='🔴 '+e.message;}};
