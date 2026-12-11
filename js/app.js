@@ -385,6 +385,8 @@ function ghRender(){const sum=$('ghSum'),list=$('ghList');if(!gh.length){sum.tex
 function fs(toggle){try{const d=document.documentElement;if(toggle&&document.fullscreenElement){document.exitFullscreen();return;}
   if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen({navigationUI:'hide'}).catch(()=>{});screen.orientation&&screen.orientation.lock&&screen.orientation.lock('portrait').catch(()=>{});}catch(_){}}
 let wl=null;async function wake(){try{if('wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null);}}catch(_){}}
+/* tela sempre acesa: pede de novo ao voltar pro app e confere a cada 20 s */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake();});setInterval(()=>{if(!document.hidden&&!wl)wake();},20000);wake();
 function syncCfg(){$('sTrig').value=SET.trig;$('sAny').checked=SET.any;$('sGiftMode').value=SET.giftMode;$('sGiftList').value=SET.giftList;$('sGiftMin').value=SET.giftMin;$('sGift3').value=SET.gift3;
   $('sTimer').value=SET.timer;$('sHold').value=SET.hold;$('sInv').value=String(SET.inv);$('sQMax').value=SET.qmax;$('sSom').checked=SET.som;$('vol').value=SET.vol;$('sVoice').value=SET.voice;$('sNarr').value=SET.narr;$('sNarrV').value=SET.narrV;$('sVName').value=SET.vName;
   $('sType').value=SET.type;$('sEcho').checked=SET.echo;$('sMText').value=SET.mText;$('sMTts').value=SET.mTts;$('sGiftList').hidden=SET.giftMode!=='list';
