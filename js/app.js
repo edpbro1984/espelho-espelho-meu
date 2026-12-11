@@ -164,7 +164,7 @@ async function geminiText(entry,draw){const key=S.gKey;if(!key)throw new Error('
   const first=firstName(entry.name);const pos=draw.length>1?['situação','desafio','conselho']:null;
   const cartas=draw.map((d,i)=>(pos?(i+1)+') '+pos[i]+': ':'')+nomeCarta(d)+' — significado tradicional: '+(d.inv?d.c.i:d.c.n)).join('\n');
   const q=entry.q?`"${entry.q}"`:'(a pessoa não escreveu a pergunta a tempo; dê uma orientação para o momento atual da vida dela)';
-  const user=`Consulente: ${entry.name} (primeiro nome: ${first}).\nPergunta exata: ${q}\n${draw.length>1?'Cartas sorteadas':'Carta sorteada'}:\n${cartas}\n\nResponda em português do Brasil, em no máximo 2 frases curtas (até 35 palavras no total), em texto corrido para ser lido em voz alta: sem emojis, sem listas, sem markdown e sem aspas.`;
+  const user=`Consulente: ${entry.name} (primeiro nome: ${first}).\nPergunta exata: ${q}\n${draw.length>1?'Cartas sorteadas':'Carta sorteada'}:\n${cartas}\n\nResponda em português do Brasil, em exatamente 2 frases curtas (até 35 palavras no total): na primeira, diga o nome da carta e o que ela revela sobre a pergunta; na segunda, dê um conselho prático, firme e confiante. Tom sereno e seguro, sem rodeios, em texto corrido para ser lido em voz alta: sem emojis, sem listas, sem markdown e sem aspas.`;
   const body={systemInstruction:{parts:[{text:SYS}]},contents:[{role:'user',parts:[{text:user}]}],generationConfig:{temperature:.85,maxOutputTokens:2048}};
   const go=async m=>fetchT(GAPI+'models/'+encodeURIComponent(m)+':generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)},25000);
   let r=await go(textModel());
