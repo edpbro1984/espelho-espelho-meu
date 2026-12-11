@@ -44,6 +44,31 @@ const FLAMES=[[140,603],[70,644],[205,643],[572,645],[640,611],[707,645],[468,63
 const INCENSE=[462,948],HOUR=[528,915],MIRROR=[386.5,525,162,230];
 const FX={dpr:1,smoke:[],dust:[],spark:[],sand:[],t:0};
 for(let i=0;i<34;i++)FX.dust.push({x:rnd(0,IMG_W),y:rnd(0,IMG_H),vx:rnd(-4,4),vy:rnd(-6,-1),s:rnd(.6,1.8),a:rnd(.15,.5),p:rnd(0,6)});
+const IDLE_TXT=['Espelho, espelho meu…','Faça sua pergunta no chat','Amor · Trabalho · Estudos','O espelho está ouvindo…','Qual é a sua dúvida hoje?'];
+FX.orb=[];for(let i=0;i<18;i++)FX.orb.push({an:i/18*6.283,sp:rnd(.25,.45),s:rnd(1,2.4),ph:rnd(0,6)});
+function idleFX(c,t,dt){const [cx,cy,rx,ry]=MIRROR;
+  c.save();c.beginPath();c.ellipse(cx,cy,rx*.97,ry*.97,0,0,7);c.clip();
+  // névoa: 4 manchas de luz que circulam dentro do espelho
+  const cols=['90,200,255','170,110,255','70,224,168','255,180,90'];
+  for(let i=0;i<4;i++){const a=t*(.35+i*.09)+i*1.57,bx=cx+Math.cos(a)*rx*.45,by=cy+Math.sin(a*1.3+i)*ry*.45,R=rx*(.7+.15*Math.sin(t*.8+i));
+    const g=c.createRadialGradient(bx,by,0,bx,by,R);g.addColorStop(0,`rgba(${cols[i]},${.30+.10*Math.sin(t*1.7+i)})`);g.addColorStop(1,`rgba(${cols[i]},0)`);c.fillStyle=g;c.fillRect(cx-rx,cy-ry,rx*2,ry*2);}
+  // espiral girando no centro
+  c.lineWidth=2.2;for(let k=0;k<3;k++){c.beginPath();for(let j=0;j<=60;j++){const u=j/60,an=t*.9+k*2.094+u*5,r=u*rx*.75;const px=cx+Math.cos(an)*r,py=cy+Math.sin(an)*r*ry/rx;j?c.lineTo(px,py):c.moveTo(px,py);}
+    c.strokeStyle=`rgba(200,230,255,${.22+.10*Math.sin(t*2+k)})`;c.stroke();}
+  // convite trocando a cada 4 s
+  const n=Math.floor(t/4)%IDLE_TXT.length,f=(t%4)/4,al=Math.min(1,f*5,(1-f)*5);
+  c.globalCompositeOperation='source-over';c.textAlign='center';c.textBaseline='middle';
+  const fs=Math.round(rx*.19);c.font=`italic 600 ${fs}px Georgia, serif`;c.shadowColor='rgba(120,220,255,.9)';c.shadowBlur=18;
+  c.fillStyle=`rgba(255,255,255,${al})`;const sc=1+.04*Math.sin(t*2);c.translate(cx,cy+ry*.05);c.scale(sc,sc);
+  const words=IDLE_TXT[n].split(' ');let lines=[''];for(const w of words){const tl=(lines[lines.length-1]+' '+w).trim();if(c.measureText(tl).width>rx*1.6&&lines[lines.length-1])lines.push(w);else lines[lines.length-1]=tl;}
+  lines.forEach((l,i)=>c.fillText(l,0,(i-(lines.length-1)/2)*fs*1.25));
+  c.restore();c.globalCompositeOperation='lighter';
+  // faíscas circulando a moldura
+  for(const o of FX.orb){o.an+=o.sp*dt;const px=cx+Math.cos(o.an)*rx*1.04,py=cy+Math.sin(o.an)*ry*1.03,a=.5+.5*Math.sin(t*3+o.ph);
+    const g=c.createRadialGradient(px,py,0,px,py,o.s*8);g.addColorStop(0,`rgba(255,240,200,${a})`);g.addColorStop(1,'rgba(255,200,120,0)');c.fillStyle=g;c.beginPath();c.arc(px,py,o.s*8,0,7);c.fill();}
+  // moldura respirando
+  const gl=.2+.12*Math.sin(t*1.5);const g=c.createRadialGradient(cx,cy,rx*.85,cx,cy,rx*1.3);g.addColorStop(0,'rgba(120,200,255,0)');g.addColorStop(.6,`rgba(120,200,255,${gl})`);g.addColorStop(1,'rgba(120,200,255,0)');
+  c.fillStyle=g;c.fillRect(cx-rx*1.5,cy-ry*1.4,rx*3,ry*2.8);}
 function fxStep(dt){const c=$('fx').getContext('2d'),k=SC*FX.dpr;FX.t+=dt;const t=FX.t;
   c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,c.canvas.width,c.canvas.height);c.setTransform(k,0,0,k,0,0);c.globalCompositeOperation='lighter';
   // velas: halo que respira + núcleo tremulante
@@ -57,6 +82,8 @@ function fxStep(dt){const c=$('fx').getContext('2d'),k=SC*FX.dpr;FX.t+=dt;const 
   const ph=S.phase;if(ph!=='idle'){const a=ph==='invoke'?.22+.08*Math.sin(t*4):ph==='reveal'?.16:.1;const col=S.cur&&S.cur.vip?'255,207,90':'70,224,168';
     const g=c.createRadialGradient(MIRROR[0],MIRROR[1],MIRROR[2]*.6,MIRROR[0],MIRROR[1],MIRROR[3]*1.25);g.addColorStop(0,`rgba(${col},0)`);g.addColorStop(.75,`rgba(${col},${a})`);g.addColorStop(1,`rgba(${col},0)`);
     c.fillStyle=g;c.fillRect(MIRROR[0]-MIRROR[2]*1.6,MIRROR[1]-MIRROR[3]*1.4,MIRROR[2]*3.2,MIRROR[3]*2.8);}
+  // modo espera: o espelho fica vivo (névoa girando, faíscas na moldura e convites trocando)
+  if(ph==='idle')idleFX(c,t,dt);
   // fumaça do incenso
   if(Math.random()<dt*14)FX.smoke.push({x:INCENSE[0]+rnd(-1,1),y:INCENSE[1],vx:rnd(-3,3),vy:rnd(-26,-18),r:rnd(2,4),a:rnd(.05,.09),l:0,L:rnd(4,7),w:rnd(0,6)});
   c.globalCompositeOperation='source-over';
