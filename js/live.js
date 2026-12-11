@@ -128,5 +128,6 @@ function handleItem(m){const type=typeOf(m);let d=m.data&&typeof m.data==='objec
     if(streaking)streak[key]=rc;else delete streak[key];
     if(!streaking&&!S.test)try{ghLog(u,name||gid,rc,dia);}catch(e){}
     if(delta>0)onGift(u,dia,delta,name,typeof d.comment==='string'?d.comment:'');return;}
+  if(/member|join|enter/i.test(type)&&!/like/i.test(type)){try{if(window.onJoin)onJoin(u);}catch(_){}return;}
   if(/like|member|join|enter|follow|social|share/i.test(type))return;
   const txt=textOf(d,m);if(txt&&(/chat|comment/i.test(type)||!type))onChat(u,txt);}

@@ -56,11 +56,11 @@ function idleFX(c,t,dt){const [cx,cy,rx,ry]=MIRROR;
   c.lineWidth=2.2;for(let k=0;k<3;k++){c.beginPath();for(let j=0;j<=60;j++){const u=j/60,an=t*.9+k*2.094+u*5,r=u*rx*.75;const px=cx+Math.cos(an)*r,py=cy+Math.sin(an)*r*ry/rx;j?c.lineTo(px,py):c.moveTo(px,py);}
     c.strokeStyle=`rgba(200,230,255,${.22+.10*Math.sin(t*2+k)})`;c.stroke();}
   // convite trocando a cada 4 s
-  const n=Math.floor(t/4)%IDLE_TXT.length,f=(t%4)/4,al=Math.min(1,f*5,(1-f)*5);
+  const n=(((Math.floor(t/4)%IDLE_TXT.length)+IDLE_TXT.length)%IDLE_TXT.length)||0,f=(t%4)/4,al=Math.min(1,f*5,(1-f)*5);
   c.globalCompositeOperation='source-over';c.textAlign='center';c.textBaseline='middle';
   const fs=Math.round(rx*.19);c.font=`italic 600 ${fs}px Georgia, serif`;c.shadowColor='rgba(120,220,255,.9)';c.shadowBlur=18;
   c.fillStyle=`rgba(255,255,255,${al})`;const sc=1+.04*Math.sin(t*2);c.translate(cx,cy+ry*.05);c.scale(sc,sc);
-  const words=IDLE_TXT[n].split(' ');let lines=[''];for(const w of words){const tl=(lines[lines.length-1]+' '+w).trim();if(c.measureText(tl).width>rx*1.6&&lines[lines.length-1])lines.push(w);else lines[lines.length-1]=tl;}
+  const words=String((window.HORO&&HORO.on&&HORO.cap)||IDLE_TXT[n]).split(' ');let lines=[''];for(const w of words){const tl=(lines[lines.length-1]+' '+w).trim();if(c.measureText(tl).width>rx*1.6&&lines[lines.length-1])lines.push(w);else lines[lines.length-1]=tl;}
   lines.forEach((l,i)=>c.fillText(l,0,(i-(lines.length-1)/2)*fs*1.25));
   c.restore();c.globalCompositeOperation='lighter';
   // faíscas circulando a moldura
@@ -494,6 +494,8 @@ const TESTS=[
   ['🦁 Presente grande (3 cartas)','b',()=>sendFake({type:'gift',data:{user:fakeUser(),giftName:'Lion',diamondCount:29999,repeatCount:1,repeatEnd:true,giftType:2,comment:pick(PERG)}})],
   ['👥 +5 perguntas','m',()=>{for(let i=0;i<5;i++)setTimeout(()=>sendFake({type:'chat',data:{user:fakeUser(),comment:pick(PERG)}}),i*300);}],
   ['💬 Comentário comum','c',()=>sendFake({type:'chat',data:{user:fakeUser(),comment:pick(['boa noite','kkkk','que lindo','oi gente'])}})],
+  ['🚪 Alguém entrou','e',()=>sendFake({type:'member',data:{user:fakeUser()}})],
+  ['♌ Comenta o signo','s',()=>sendFake({type:'chat',data:{user:fakeUser(),comment:pick(['sou de leão','Escorpião','peixes aqui','e touro?','virgem'])}})],
   ['⏭️ Pular leitura','n',()=>{S.skip=true;stopVoice();}],
   ['🤖 Automático: DESLIGADO','a',()=>{S.auto=!S.auto;S.autoT=1;syncAutoBtn();}],
 ];
