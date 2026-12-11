@@ -237,7 +237,7 @@ window.addEventListener('error',e=>{const b=document.getElementById('err');if(b)
 </script>
 <script src="js/tarot.js?v=1"></script>
 <script src="js/live.js?v=3"></script>
-<script src="js/app.js?v=12"></script>
+<script src="js/app.js?v=13"></script>
 <script>
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});
 </script>
@@ -268,10 +268,11 @@ var STYLES=[
   {id:'cristal',name:'🧊 Cristal'},
   {id:'mago',name:'🧙 Mago Ancião'},
   {id:'vidente',name:'🔮 Vidente'},
+  {id:'nevoa',name:'🌫️ Vulto na Névoa'},
   {id:'real',name:'📹 Sem filtro (rosto real)'}
 ];
 var SIZES=[{k:'P',w:.24},{k:'M',w:.34},{k:'G',w:.46}];
-var S={on:false,style:(function(){try{var v=localStorage.getItem('camf-style');if(v!==null&&+v>=0&&+v<14)return +v;}catch(_){}return 12;})(),lastDraw:0,size:1,paused:false,hidden:false,stream:null,lm:null,lmLoading:null,lmErr:null,forceCPU:false,detErr:0,
+var S={on:false,style:(function(){try{var v=localStorage.getItem('camf-style');if(v!==null&&+v>=0&&+v<15)return +v;}catch(_){}return 14;})(),lastDraw:0,size:1,paused:false,hidden:false,stream:null,lm:null,lmLoading:null,lmErr:null,forceCPU:false,detErr:0,
   lastDet:0,lastVF:-1,face:false,lostAt:0,failed:'',rafId:0,slow:0,lastT:0,
   x:NaN,y:NaN,dragging:null,ctrlT:0,corner:'dir',L:null,TL:null,tri:null,oval:null,parts:[],seen:0};
 function cl(v,a,b){return v<a?a:v>b?b:v;}
@@ -280,16 +281,17 @@ function cl(v,a,b){return v<a?a:v>b?b:v;}
 var css=document.createElement('style');
 css.textContent=
 '#avU{position:fixed;z-index:59;display:none;touch-action:none;-webkit-user-select:none;user-select:none;box-sizing:border-box;'+
-'border:2px solid #e8c56a;border-radius:12px;overflow:hidden;background:#0b0708;box-shadow:0 8px 22px #000c;'+
+'border:4px solid #c9a24a;border-radius:50%;overflow:hidden;background:#0b0708;box-shadow:0 0 0 3px #2a170a,0 0 0 5px #8a6a2a,0 10px 26px #000e,0 0 30px #c9a24a44;'+
 'opacity:0;transform:scale(.85);transition:opacity .25s,transform .25s cubic-bezier(.2,.8,.2,1)}'+
 '#avU.on{opacity:1;transform:scale(1)}'+
 '#avU canvas,#avU video{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}'+
 '#avU video{visibility:hidden}'+
+'#avU .avf{position:absolute;inset:0;border-radius:50%;pointer-events:none;box-shadow:inset 0 0 0 3px #3a2412,inset 0 0 0 5px #e8c56a88,inset 0 0 28px 10px rgba(0,0,0,.75);background:radial-gradient(ellipse at 32% 22%,rgba(255,255,255,.16),rgba(255,255,255,0) 38%)}'+
 
-'#avU .avc{position:absolute;left:0;right:0;bottom:4px;display:flex;justify-content:center;gap:4px;opacity:0;transition:opacity .3s;pointer-events:none}'+
+'#avU .avc{position:absolute;left:0;right:0;bottom:11%;display:flex;justify-content:center;gap:4px;opacity:0;transition:opacity .3s;pointer-events:none}'+
 '#avU.ctl .avc{opacity:1;pointer-events:auto}'+
 '#avU .avc button{font:700 12px system-ui,sans-serif;min-width:30px;height:28px;border-radius:8px;border:1px solid #e8c56a88;background:#000a;color:#fff;padding:0 6px}'+
-'#avU .avl{position:absolute;top:4px;left:0;right:0;text-align:center;font:700 10px system-ui,sans-serif;color:#e8c56acc;text-shadow:0 1px 2px #000;pointer-events:none}'+
+'#avU .avl{position:absolute;top:9%;left:0;right:0;text-align:center;font:700 10px system-ui,sans-serif;color:#e8c56acc;text-shadow:0 1px 2px #000;pointer-events:none}'+
 '#avBtn.dim{opacity:.4}#avBtn.act{box-shadow:0 0 0 2px #e8c56a}'+
 '#avBtn.avFloat{position:fixed;z-index:60;border-radius:50%;border:1px solid #ffffff44;background:#000a;color:#fff;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}'+
 '#avCfg{display:flex;flex-direction:column;gap:6px;margin:6px 0 10px}#avCfg button{font:700 14px system-ui,sans-serif;padding:10px;border-radius:10px;border:1px solid #e8c56a88;background:#ffffff14;color:#fff;text-align:left}#avCfg p{margin:0;font:600 12px system-ui,sans-serif;opacity:.8}'+
@@ -307,7 +309,7 @@ var bSty=mkB('🎭',function(){openPick();},'Escolher filtro');
 var bSz=mkB('M',function(){S.size=(S.size+1)%SIZES.length;bSz.textContent=SIZES[S.size].k;place(true);},'Tamanho');
 var bX=mkB('✕',function(){setOn(false);},'Desligar câmera');
 ctr.appendChild(bSty);ctr.appendChild(bSz);ctr.appendChild(bX);
-box.appendChild(vid);box.appendChild(cv);box.appendChild(lab);box.appendChild(ctr);
+var avf=document.createElement('div');avf.className='avf';box.appendChild(vid);box.appendChild(cv);box.appendChild(avf);box.appendChild(lab);box.appendChild(ctr);
 function mount(){if(!box.parentNode)document.body.appendChild(box);}
 
 /* botão 📷 na barra de cima */
@@ -369,7 +371,7 @@ addEventListener('resize',function(){if(S.on)place(false);});
 box.addEventListener('pointerdown',function(e){S.dragging={x:e.clientX,y:e.clientY,sx:S.x,sy:S.y,id:e.pointerId,mv:false};try{box.setPointerCapture(e.pointerId);}catch(_){}});
 box.addEventListener('pointermove',function(e){var d=S.dragging;if(!d||d.id!==e.pointerId)return;var dx=e.clientX-d.x,dy=e.clientY-d.y;
   if(!d.mv&&dx*dx+dy*dy>64)d.mv=true;if(d.mv){S.x=d.sx+dx;S.y=d.sy+dy;place(false);}});
-function up(e){var d=S.dragging;if(!d||d.id!==e.pointerId)return;S.dragging=null;if(!d.mv){showCtl();if(S.on&&!S.lm&&!S.lmLoading&&STYLES[S.style].id!=='real')loadLM();}}
+function up(e){var d=S.dragging;if(!d||d.id!==e.pointerId)return;S.dragging=null;if(!d.mv){showCtl();if(S.on&&!S.lm&&!S.lmLoading&&STYLES[S.style].id!=='real'&&STYLES[S.style].id!=='nevoa')loadLM();}}
 box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
 function showCtl(){box.classList.add('ctl');clearTimeout(S.ctrlT);S.ctrlT=setTimeout(function(){box.classList.remove('ctl');},3000);}
 
@@ -755,6 +757,23 @@ function openPick(){if(!pk.parentNode)document.body.appendChild(pk);pg.innerHTML
     b.addEventListener('click',function(ev){ev.stopPropagation();if(!S.on)setOn(true);setStyle(i);closePick();});pg.appendChild(b);});
   pk.classList.add('on');}
 
+
+/* ---------- vulto na névoa: só a silhueta aparece atrás da fumaça ---------- */
+var FOG=null;function fogSprite(){if(FOG)return FOG;FOG=document.createElement('canvas');FOG.width=FOG.height=128;var c=FOG.getContext('2d'),r=c.createRadialGradient(64,64,4,64,64,64);
+  r.addColorStop(0,'rgba(235,228,215,.55)');r.addColorStop(.5,'rgba(220,212,198,.25)');r.addColorStop(1,'rgba(220,212,198,0)');c.fillStyle=r;c.fillRect(0,0,128,128);return FOG;}
+function drawNevoa(W,H,t){
+  if(vid.readyState<2){g.fillStyle='#1a1712';g.fillRect(0,0,W,H);}
+  else{g.save();
+    if(hasFilter)g.filter='grayscale(1) sepia(.35) blur('+Math.max(4,Math.round(W/22))+'px) contrast(1.35) brightness(.75)';
+    g.translate(W,0);g.scale(-1,1);g.drawImage(vid,map.ox,map.oy,map.vw*map.k,map.vh*map.k);g.restore();
+    if(!hasFilter){g.fillStyle='rgba(20,18,14,.82)';g.fillRect(0,0,W,H);}}
+  /* véu leitoso */
+  g.fillStyle='rgba(200,192,178,.22)';g.fillRect(0,0,W,H);
+  /* fumaça girando */
+  var sp=fogSprite();for(var i=0;i<9;i++){var a=t*(.12+i*.025)+i*1.9,rx=W*(.5+.38*Math.sin(a)),ry=H*(.5+.36*Math.cos(a*1.3+i)),sz=W*(.7+.25*Math.sin(t*.4+i));
+    g.globalAlpha=.55+.25*Math.sin(t*.6+i*2);g.drawImage(sp,rx-sz/2,ry-sz/2,sz,sz);}g.globalAlpha=1;
+  /* escurece as bordas do espelho */
+  var v=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.25,W/2,H/2,Math.max(W,H)*.62);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(10,6,2,.8)');g.fillStyle=v;g.fillRect(0,0,W,H);}
 /* ---------- laço ---------- */
 var hasFilter=('filter' in (cv.getContext('2d')||{}));
 function drawVideo(W,H,hide){
@@ -767,6 +786,7 @@ function frame(now){S.rafId=0;if(!S.on||S.paused||S.hidden)return;
   var id=STYLES[S.style].id,W=cv.width,H=cv.height,t=now/1000;
   try{cover(W,H);g.setTransform(1,0,0,1,0,0);
     if(id==='real'){if(now-S.lastDraw>=66){S.lastDraw=now;drawVideo(W,H,false);}}   /* câmera real: 15 fps, sem IA */
+    else if(id==='nevoa'){if(now-S.lastDraw>=50){S.lastDraw=now;drawNevoa(W,H,t);}}   /* vulto na névoa: sem IA */
     else{
       try{detect(now,W,H);}catch(_){}
       var track=S.lm&&S.L&&S.tri&&(S.face||now-S.lostAt<350);
@@ -783,7 +803,7 @@ function stopLoop(){if(S.rafId){cancelAnimationFrame(S.rafId);S.rafId=0;}}
 
 function resume(){
   if(!S.on||S.paused||S.hidden)return;
-  startStream().then(function(ok){if(!ok&&S.failed)return;if(ok&&STYLES[S.style].id!=='real')loadLM();startLoop();});
+  startStream().then(function(ok){if(!ok&&S.failed)return;if(ok&&STYLES[S.style].id!=='real'&&STYLES[S.style].id!=='nevoa')loadLM();startLoop();});
 }
 function suspend(){stopLoop();stopStream();}
 
@@ -804,7 +824,7 @@ function setOn(on){
 }
 function setStyle(i){S.style=i;try{localStorage.setItem('camf-style',i);}catch(_){}var id=STYLES[i].id;S.parts.length=0;
   lab.textContent=STYLES[i].name;clearTimeout(lab._t);lab._t=setTimeout(function(){lab.textContent='';},2000);
-  if(id!=='real'&&S.on&&S.stream)loadLM();
+  if(id!=='real'&&id!=='nevoa'&&S.on&&S.stream)loadLM();
   sync();if(S.on&&S.lm)status('Câmera ligada · '+STYLES[i].name);}
 
 document.addEventListener('visibilitychange',function(){S.hidden=document.hidden;if(S.hidden)suspend();else resume();});
