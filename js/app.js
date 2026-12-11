@@ -155,10 +155,10 @@ async function detectModels(key,force){
   const txt=L.filter(n=>/gemini/.test(n)&&/flash/.test(n)&&!/tts|image|live|audio|embed|robot|computer|exp|vision|learn/.test(n));
   const tts=L.filter(n=>/tts/.test(n));
   const score=(n,liteBad)=>verOf(n)*10-(/preview/.test(n)?1:0)-(liteBad&&/lite/.test(n)?3:0)-(/\d{3,}$/.test(n)?.5:0);
-  txt.sort((a,b)=>score(b,true)-score(a,true));tts.sort((a,b)=>score(b,true)-score(a,true));
+  const tScore=n=>score(n,false)+(/lite/.test(n)?100:0);/* texto: Flash-Lite primeiro (cota diária muito maior) */txt.sort((a,b)=>tScore(b)-tScore(a));tts.sort((a,b)=>score(b,true)-score(a,true));
   if(!SET.mLock||force){if(txt[0])SET.mText=txt[0];if(tts[0])SET.mTts=tts[0];saveSet();syncCfg();}
   return{txt:txt[0]||'',tts:tts[0]||'',n:L.length};}
-function textModel(){return SET.mText||'gemini-2.5-flash';}
+function textModel(){return SET.mText||'gemini-2.5-flash-lite';}
 function ttsModel(){return SET.mTts||'gemini-2.5-flash-preview-tts';}
 async function geminiText(entry,draw){const key=S.gKey;if(!key)throw new Error('sem chave');if(Date.now()<S.textCool)throw new Error('cota (aguardando)');
   const first=firstName(entry.name);const pos=draw.length>1?['situação','desafio','conselho']:null;
