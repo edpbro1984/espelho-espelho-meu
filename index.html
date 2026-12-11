@@ -34,14 +34,14 @@ button{font-family:inherit;cursor:pointer}
 #glass.gold{box-shadow:inset 0 0 40px 10px #000c,0 0 34px 8px #ffcf5a88,inset 0 0 50px 8px #ffcf5a66}
 #glass.emer{box-shadow:inset 0 0 40px 10px #000c,0 0 30px 6px #46e0a866,inset 0 0 50px 8px #46e0a855}
 #fog{position:absolute;inset:0;width:100%;height:100%}
-#refl{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(.9);width:62%;text-align:center;opacity:0;transition:opacity 1.6s,transform 2s}
+#refl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);width:80%;text-align:center;opacity:0;transition:opacity 1.6s,transform 2s}
 #refl.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
-#refl .ph{width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;margin:0 auto;position:relative;
+#refl .ph{width:52%;aspect-ratio:1;border-radius:50%;overflow:hidden;margin:0 auto;position:relative;
   -webkit-mask:radial-gradient(circle,#000 52%,transparent 71%);mask:radial-gradient(circle,#000 52%,transparent 71%)}
 #refl .ph img,#refl .ph .ini{width:100%;height:100%;object-fit:cover;display:block;filter:sepia(.35) saturate(.9) contrast(1.05) brightness(.95)}
 #refl .ph .ini{display:flex;align-items:center;justify-content:center;font:700 5.5vh Cinzel,serif;color:var(--gold2);background:radial-gradient(circle,#3a2a4a,#120a18)}
-#refl .nm{margin-top:3%;font:700 clamp(14px,2.6vh,30px) Cinzel,serif;color:var(--gold2);text-shadow:0 0 12px #ffcf5a,0 2px 4px #000;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#refl .ql{margin-top:2%;font:italic 600 clamp(12px,1.9vh,22px)/1.15 "Cormorant Garamond",serif;color:#f3ead2;text-shadow:0 1px 3px #000;max-height:3.5em;overflow:hidden}
+#refl .nm{margin-top:2%;font:700 22px Cinzel,serif;color:var(--gold2);text-shadow:0 0 12px #ffcf5a,0 2px 4px #000;letter-spacing:.03em;white-space:nowrap;overflow:hidden}
+#refl .ql{margin:2% auto 0;width:92%;font:italic 600 18px/1.15 "Cormorant Garamond",serif;color:#f3ead2;text-shadow:0 1px 3px #000;overflow:hidden}
 #seal{position:absolute;left:50%;top:18.2%;transform:translateX(-50%);padding:.4vh 1.6vh;border-radius:99px;background:linear-gradient(90deg,#7a5310,#f2cf6c,#7a5310);color:#1b1004;font:900 clamp(10px,1.45vh,17px) Cinzel,serif;letter-spacing:.08em;box-shadow:0 0 18px #ffcf5a;opacity:0;transition:opacity .8s;white-space:nowrap}
 #seal.on{opacity:1}
 /* cartas */
@@ -231,8 +231,8 @@ button{font-family:inherit;cursor:pointer}
 window.addEventListener('error',e=>{const b=document.getElementById('err');if(b){b.hidden=false;b.textContent='Erro: '+(e.message||e);setTimeout(()=>b.hidden=true,8000);}});
 </script>
 <script src="js/tarot.js?v=1"></script>
-<script src="js/live.js?v=1"></script>
-<script src="js/app.js?v=1"></script>
+<script src="js/live.js?v=2"></script>
+<script src="js/app.js?v=2"></script>
 <script>
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});
 </script>

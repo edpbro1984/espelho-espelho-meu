@@ -1,5 +1,5 @@
 /* Espelho, Espelho Meu — cache simples: sempre tenta a rede primeiro (nunca prende versão velha) */
-const PRE='esp-',C=PRE+'v1';
+const PRE='esp-',C=PRE+'v2';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./js/tarot.js','./js/live.js','./js/app.js','./img/salao.jpg','./img/verso.jpg','./img/frente.jpg']).catch(()=>{})));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith(PRE)&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
