@@ -214,6 +214,8 @@ button{font-family:inherit;cursor:pointer}
   <div class="opt"><span>Som ligado</span><input type="checkbox" id="sSom"></div>
   <div class="opt"><span>Volume</span><input id="vol" type="range" min="0" max="1" step="0.05"></div>
   <div class="opt"><span>Voz do oráculo</span><select id="sVoice"><option value="gemini">Gemini (sua chave)</option><option value="nav">Voz do navegador</option><option value="off">Sem voz, só som</option></select></div>
+  <div class="opt"><span>Assistente (agradece e lê a pergunta)</span><select id="sNarr"><option value="nav">Voz feminina do celular (grátis)</option><option value="gemini">Gemini (gasta cota)</option><option value="off">Desligada</option></select></div>
+  <div class="opt"><span>Timbre da assistente (Gemini)</span><select id="sNarrV"><option>Kore</option><option>Aoede</option><option>Despina</option><option>Leda</option><option>Zephyr</option><option>Achernar</option></select></div>
   <div class="opt"><span>Timbre (Gemini)</span><select id="sVName"><option>Charon</option><option>Gacrux</option><option>Algenib</option><option>Orus</option><option>Sulafat</option><option>Vindemiatrix</option><option>Kore</option><option>Despina</option><option>Achernar</option></select></div>
   <div class="opt"><span>Velocidade da digitação</span><input id="sType" type="range" min="10" max="80" step="5"></div>
   <div class="opt"><span>Eco místico na voz</span><input type="checkbox" id="sEcho"></div>
@@ -235,7 +237,7 @@ window.addEventListener('error',e=>{const b=document.getElementById('err');if(b)
 </script>
 <script src="js/tarot.js?v=1"></script>
 <script src="js/live.js?v=3"></script>
-<script src="js/app.js?v=4"></script>
+<script src="js/app.js?v=5"></script>
 <script>
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});
 </script>
