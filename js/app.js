@@ -281,26 +281,34 @@ async function idleScene(){setPhase('idle');$('refl').classList.remove('on');$('
 async function consult(e){e.stage=0;
   /* Estado 2: consulente no espelho */
   setPhase('enter');showRefl(e);sfx(e.vip?'vip':'chime');
-  if(!e.q){e.waitQ=true;await new Promise(res=>{e.onQ=res;timerRun(+SET.timer||30,()=>!e.waitQ).then(res);});e.waitQ=false;if(e.q)setReflQ(e.q);}
-  else await timerRun(4.5);
+  // a leitura e a voz começam a ser preparadas JÁ, enquanto o timer e as cartas rodam
+  let draw=null,prep=null;const start=()=>{if(prep)return;draw=sortearCartas(e.cards||1,+SET.inv);prep=prepReading(e,draw);};
+  if(!e.q){e.waitQ=true;await new Promise(res=>{e.onQ=res;timerRun(+SET.timer||30,()=>!e.waitQ).then(res);});e.waitQ=false;if(e.q)setReflQ(e.q);start();await timerRun(1.5);}
+  else{start();await timerRun(4.5);}
   if(S.skip||!S.started)return;
   /* Estado 3: invocação / carta */
-  e.stage=2;setPhase('invoke');const draw=sortearCartas(e.cards||1,+SET.inv);
-  const read=(async()=>{if(S.sim||!S.gKey)return{t:offlineReading(e,draw),src:'reserva'};
-    try{return{t:await geminiText(e,draw),src:'gemini'};}catch(err){console.warn('[espelho] leitura → reserva:',err.message);paintStatus();return{t:offlineReading(e,draw),src:'reserva'};}})();
-  sfx('whoosh');const els=await animateCards(draw);
-  const R=await Promise.race([read,sleep(30000).then(()=>({t:offlineReading(e,draw),src:'reserva'}))]);
+  e.stage=2;setPhase('invoke');sfx('whoosh');const els=await animateCards(draw);
+  const R=await Promise.race([prep.text,sleep(25000).then(()=>({t:offlineReading(e,draw),src:'reserva'}))]);
   if(S.skip||!S.started)return;
-  // voz: Gemini (se escolhida) → voz do navegador → só efeito
-  let buf=null;if(!S.sim&&SET.voice==='gemini'&&S.gKey&&SET.som){try{buf=await Promise.race([geminiVoice(R.t),sleep(20000).then(()=>null)]);}catch(err){console.warn('[espelho] voz → navegador:',err.message);}}
+  // espera a voz do Gemini no máximo ~2,5 s depois das cartas; se atrasar, começa a escrever e a voz entra quando chegar
+  let buf=null;if(prep.voice)buf=await Promise.race([prep.voice,sleep(2500).then(()=>undefined)]);
   if(S.skip||!S.started)return;
   /* Estado 4: revelação */
-  e.stage=3;setPhase('reveal');parkCards(els);sfx('reveal');await sleep(700);
+  e.stage=3;setPhase('reveal');parkCards(els);sfx('reveal');await sleep(250);
   $('aH').innerHTML=`🔮 <span>${esc(firstName(e.name))} · ${esc(draw.map(nomeCarta).join(' · '))}</span>`;$('aT').textContent='';$('ans').classList.remove('wait');$('ans').classList.add('on');requestAnimationFrame(fitRefl);
-  const dur=buf?buf.duration:null;const typing=typeText(R.t,dur);
-  let voice;if(buf)voice=playBuffer(buf);else if(SET.voice!=='off'&&SET.som)voice=speakNav(R.t);else voice=sleep(R.t.length/ (+SET.type||28)*1000);
+  let typing,voice;
+  if(buf){typing=typeText(R.t,buf.duration);voice=playBuffer(buf);}
+  else if(buf===undefined){typing=typeText(R.t,null);voice=(async()=>{const late=await Promise.race([prep.voice,sleep(15000).then(()=>null)]);if(late&&!S.skip&&S.started&&S.cur===e)await playBuffer(late);})();}
+  else{typing=typeText(R.t,null);voice=(SET.voice!=='off'&&SET.som)?speakNav(R.t):sleep(R.t.length/(+SET.type||28)*1000);}
   await Promise.all([typing,voice]);$('ans').classList.add('done');
   await waitSkip((+SET.hold||5)*1000);}
+/* prepara texto (Gemini → reserva) e já encomenda a voz do Gemini logo que o texto chega */
+function prepReading(e,draw){
+  const text=(async()=>{if(S.sim||!S.gKey)return{t:offlineReading(e,draw),src:'reserva'};
+    try{return{t:await geminiText(e,draw),src:'gemini'};}catch(err){console.warn('[espelho] leitura → reserva:',err.message);paintStatus();return{t:offlineReading(e,draw),src:'reserva'};}})();
+  let voice=null;if(!S.sim&&SET.voice==='gemini'&&S.gKey&&SET.som)
+    voice=text.then(R=>geminiVoice(R.t)).then(b=>b||null).catch(err=>{console.warn('[espelho] voz → navegador:',err.message);return null;});
+  return{text,voice};}
 async function waitSkip(ms){const t0=Date.now();while(Date.now()-t0<ms&&!S.skip&&S.started)await sleep(100);}
 function typeText(t,dur){return new Promise(res=>{const el=$('aT');let i=0;const cps=dur?Math.max(8,Math.min(90,t.length/(dur*.92))):(+SET.type||28);const t0=performance.now();
   const step=()=>{if(S.skip||!S.started){el.textContent=t;return res();}const n=Math.min(t.length,Math.floor((performance.now()-t0)/1000*cps));if(n!==i){i=n;el.textContent=t.slice(0,i);
@@ -338,7 +346,7 @@ async function animateCards(draw){const box=$('cards');box.innerHTML='';const n=
   els.forEach((el,i)=>{el.style.transition='';el.style.opacity=1;place(el,xs[i],n>1?40:39,W,0,'rotateZ(0deg)');});
   await sleep(1900);
   for(let i=0;i<n;i++){sfx('drop');place(els[i],xs[i],n>1?40:39,W*1.04,180,'');await sleep(n>1?650:300);}
-  await sleep(1700);return els;}
+  await sleep(900);return els;}
 function parkCards(els){const n=els.length;
   if(n===1)place(els[0],78,60.5,14,180,'rotateZ(4deg)');
   else els.forEach((el,i)=>place(el,[21,50,79][i],61,12.5,180,`rotateZ(${[-5,0,5][i]}deg)`));}
