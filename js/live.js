@@ -89,21 +89,29 @@ function clean(n){n=(n||'').normalize('NFC').replace(/[^\p{L}\p{N} ]/gu,' ').rep
 
 /* ===================== LIVE: Euler Stream (sem TikFinity) ===================== */
 let ws=null,wsTry=0,wsTimer=0,wsCfg=null,wsLast=0;const streak={};
-function connect(u,k,auto){clearTimeout(wsTimer);wsCfg={u,k};setStatus((auto?'Reconectando':'Conectando')+' @'+u+'…');
-  try{if(ws){ws.onclose=null;ws.close();}}catch(_){}
-  let s;try{s=new WebSocket('wss://ws.eulerstream.com?uniqueId='+encodeURIComponent(u)+'&apiKey='+encodeURIComponent(k)+'&features.rawMessages=false');}catch(e){return retry('Falha ao abrir');}
-  ws=s;s.onopen=()=>{if(ws!==s)return;wsTry=0;wsLast=Date.now();S.live=true;setStatus('🟢 Ao vivo: @'+u);toast('🟢 Conectado à live @'+esc(u));};
+let wsOkT=0,wsToasted=false;
+function connect(u,k,auto){clearTimeout(wsTimer);wsTimer=0;clearTimeout(wsOkT);wsCfg={u,k};setStatus((auto?'Reconectando':'Conectando')+' @'+u+'…');
+  try{if(ws){ws.onclose=null;ws.onmessage=null;ws.close();}}catch(_){}
+  let s;try{s=new WebSocket('wss://ws.eulerstream.com?uniqueId='+encodeURIComponent(u)+'&apiKey='+encodeURIComponent(k)+'&features.rawMessages=false');}catch(e){ws=null;return retry('Falha ao abrir',5000);}
+  ws=s;s.onopen=()=>{if(ws!==s)return;wsLast=Date.now();S.live=true;setStatus('🟢 Ao vivo: @'+u);
+    if(!wsToasted){wsToasted=true;toast('🟢 Conectado à live @'+esc(u));}
+    wsOkT=setTimeout(()=>{if(ws===s&&s.readyState===1)wsTry=0;},60000);};   /* só zera as tentativas depois de 1 min estável */
   s.onmessage=e=>{wsLast=Date.now();onFrame(e.data);};
-  s.onclose=e=>{if(ws!==s)return;const r=(e.code+' '+(e.reason||'')).toLowerCase();
-    if(/api key|unauthori|4401|401|invalid/.test(r)){setStatus('🔴 Chave do Euler inválida ('+e.code+'). Confira a chave.');return;}
-    retry('🟠 '+(/offline|not live|4404/.test(r)?'Live fechada':'Caiu ('+e.code+')'));};
-  function retry(msg){const d=Math.min(15000,1500*Math.pow(2,Math.min(wsTry++,4)));setStatus(msg+' · tentando em '+Math.round(d/1000)+'s');
-    wsTimer=setTimeout(()=>wsCfg&&connect(wsCfg.u,wsCfg.k,true),d);}}
-function disconnect(){clearTimeout(wsTimer);wsCfg=null;try{if(ws){ws.onclose=null;ws.close();}}catch(_){}ws=null;S.live=false;}
-addEventListener('online',()=>{if(wsCfg&&(!ws||ws.readyState>1)){wsTry=0;connect(wsCfg.u,wsCfg.k,true);}});
-setInterval(()=>{if(!wsCfg||!ws)return;if(ws.readyState>1||(ws.readyState===1&&wsLast&&Date.now()-wsLast>90000)){wsTry=0;connect(wsCfg.u,wsCfg.k,true);}},15000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&wsCfg&&(!ws||ws.readyState>1)){wsTry=0;connect(wsCfg.u,wsCfg.k,true);}});
-/* testa só a chave do Euler: abre e fecha (resolve com texto) */
+  s.onclose=e=>{if(ws!==s)return;clearTimeout(wsOkT);S.live=false;const r=(e.code+' '+(e.reason||'')).toLowerCase();
+    if(/api key|unauthori|4401|401|invalid/.test(r)){wsCfg=null;setStatus('🔴 Chave do Euler inválida ('+e.code+'). Confira a chave.');return;}
+    if(/offline|not live|4404|not found/.test(r))return retry('🟠 Live fechada ou não encontrada',30000);
+    if(/429|limit|too many|exceed|quota|4005|4006/.test(r))return retry('🟠 Limite do Euler ('+e.code+')',60000);
+    retry('🟠 Caiu ('+e.code+(e.reason?' '+e.reason:'')+')',0);};
+  function retry(msg,min){const d=Math.max(min||0,Math.min(60000,3000*Math.pow(2,Math.min(wsTry++,5))));setStatus(msg+' · tentando de novo em '+Math.round(d/1000)+'s');
+    clearTimeout(wsTimer);wsTimer=setTimeout(()=>{wsTimer=0;if(wsCfg)connect(wsCfg.u,wsCfg.k,true);},d);}}
+function disconnect(){clearTimeout(wsTimer);wsTimer=0;clearTimeout(wsOkT);wsCfg=null;wsToasted=false;try{if(ws){ws.onclose=null;ws.close();}}catch(_){}ws=null;S.live=false;}
+/* religa só se não houver uma tentativa já agendada (antes isso furava a espera e reconectava sem parar) */
+function kick(){if(!wsCfg||wsTimer)return;if(!ws||ws.readyState>1)connect(wsCfg.u,wsCfg.k,true);}
+addEventListener('online',kick);
+setInterval(()=>{if(!wsCfg||wsTimer)return;if(!ws||ws.readyState>1)return kick();
+  if(ws.readyState===1&&wsLast&&Date.now()-wsLast>300000)connect(wsCfg.u,wsCfg.k,true);},20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)kick();});
+
 function testEuler(u,k){return new Promise(res=>{let done=false,s;const end=t=>{if(done)return;done=true;try{s.onclose=null;s.close();}catch(_){}res(t);};
   try{s=new WebSocket('wss://ws.eulerstream.com?uniqueId='+encodeURIComponent(u)+'&apiKey='+encodeURIComponent(k)+'&features.rawMessages=false');}catch(e){return res('🔴 Euler: não abriu');}
   s.onopen=()=>end('🟢 Euler: conectado à live @'+u);
