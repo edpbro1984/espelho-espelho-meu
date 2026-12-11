@@ -95,7 +95,8 @@ function fogStep(dt){const cv=$('fog'),c=cv.getContext('2d'),W=cv.width,H=cv.hei
    SOM: efeitos sintetizados (sem música contínua) + voz do oráculo
    ===================================================================== */
 let AC=null,MG=null,REV=null;
-function audioUnlock(){try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.connect(AC.destination);
+let ttsPrimed=false;function primeTTS(){if(ttsPrimed)return;ttsPrimed=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='pt-BR';speechSynthesis.speak(u);pickVoice();pickFem();}catch(_){}}
+function audioUnlock(){primeTTS();try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.connect(AC.destination);
   REV=AC.createConvolver();const len=AC.sampleRate*3.2,b=AC.createBuffer(2,len,AC.sampleRate);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6);}
   REV.buffer=b;const rg=AC.createGain();rg.gain.value=.55;REV.connect(rg);rg.connect(MG);setVol();}
   if(AC.state==='suspended')AC.resume();}catch(_){}}
@@ -130,16 +131,16 @@ try{speechSynthesis.onvoiceschanged=()=>{pickVoice();pickFem();};pickVoice();}ca
 /* assistente: voz feminina que agradece e lê a pergunta */
 let fVoice=null;function pickFem(){try{const v=speechSynthesis.getVoices().filter(x=>/^pt/i.test(x.lang));
   fVoice=v.find(x=>/pt[-_]BR/i.test(x.lang)&&/female|feminin|luciana|francisca|vit[oó]ria|maria|thalita|leila|-afs|-pte|-ptd/i.test(x.name))||v.find(x=>/pt[-_]BR/i.test(x.lang))||v[0]||null;}catch(_){}}
-function speakFem(text){return new Promise(res=>{try{if(!('speechSynthesis' in window)||!SET.som)return res(false);speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);
+function speakFem(text){return new Promise(res=>{try{if(!('speechSynthesis' in window)||!SET.som)return res(false);const was=speechSynthesis.speaking||speechSynthesis.pending;if(was)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);
   if(!fVoice)pickFem();if(fVoice)u.voice=fVoice;u.lang='pt-BR';u.rate=1.03;u.pitch=1.15;u.volume=Math.min(1,SET.vol+.1);
-  let done=false;const end=()=>{if(!done){done=true;res(true);}};u.onend=end;u.onerror=end;setTimeout(end,text.length*90+3000);speechSynthesis.speak(u);}catch(_){res(false);}});}
+  let done=false;const end=()=>{if(!done){done=true;res(true);}};u.onend=end;u.onerror=end;setTimeout(end,text.length*90+3000);setTimeout(()=>{try{speechSynthesis.resume();speechSynthesis.speak(u);}catch(_){end();}},was?250:30);}catch(_){res(false);}});}
 async function narrate(text){if(!SET.som||SET.narr==='off'||!text)return;
   if(SET.narr==='gemini'&&!S.sim&&S.gKey){try{const b=await Promise.race([geminiVoice(text,SET.narrV),sleep(6000).then(()=>null)]);if(b&&!S.skip)return playBuffer(b);}catch(err){console.warn('[espelho] assistente → navegador:',err.message);}}
   return speakFem(text);}
 function narrQ(q){return String(q||'').replace(/\s+/g,' ').trim().slice(0,220);}
-function speakNav(text){return new Promise(res=>{try{if(!('speechSynthesis' in window)||!SET.som)return res(false);speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);
+function speakNav(text){return new Promise(res=>{try{if(!('speechSynthesis' in window)||!SET.som)return res(false);const was=speechSynthesis.speaking||speechSynthesis.pending;if(was)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);
   if(!ptVoice)pickVoice();if(ptVoice)u.voice=ptVoice;u.lang='pt-BR';u.rate=.92;u.pitch=.8;u.volume=Math.min(1,SET.vol+.1);
-  let done=false;const end=()=>{if(!done){done=true;res(true);}};u.onend=end;u.onerror=end;setTimeout(end,text.length*95+4000);speechSynthesis.speak(u);}catch(_){res(false);}});}
+  let done=false;const end=()=>{if(!done){done=true;res(true);}};u.onend=end;u.onerror=end;setTimeout(end,text.length*95+4000);setTimeout(()=>{try{speechSynthesis.resume();speechSynthesis.speak(u);}catch(_){end();}},was?250:30);}catch(_){res(false);}});}
 
 /* =====================================================================
    GEMINI: leitura (texto) e voz (TTS) com a chave do próprio usuário
